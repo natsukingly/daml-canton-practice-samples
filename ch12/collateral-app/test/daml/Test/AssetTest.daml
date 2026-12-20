@@ -1,0 +1,55 @@
+module Test.AssetTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import DA.Optional (isNone, isSome)
+import Collateral.Asset
+import Test.Fixtures
+
+-- 保管機関と保有者の2者がそろって資産を作る
+issueAssetTest : Script ()
+issueAssetTest = script do
+  p <- allocateParties
+  let asset = Asset with
+        custodian    = p.custodian
+        owner        = p.owner
+        instrumentId = "JGB-10Y"
+        amount       = 100.0
+        lock         = None
+
+  -- 保管機関だけでは作れない（owner の同意が足りない）
+  submitMustFail p.custodian do
+    createCmd asset
+
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+  found <- queryContractId p.owner assetCid
+  assertMsg "数量が100であること" (fmap (.amount) found == Some 100.0)
+
+-- 分割・統合・評価の3つの choice を順に行使する
+splitMergeValuate : Script ()
+splitMergeValuate = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+
+  -- 評価（nonconsuming）：同じ資産がそのまま残る
+  value <- submit p.owner do
+    exerciseCmd assetCid Valuate with price = 0.98
+  value === 98.0
+  stillActive <- queryContractId p.owner assetCid
+  assertMsg "評価のあとも元の資産が残っていること" (isSome stillActive)
+
+  -- 分割（consuming）：元の資産はアーカイブされる
+  (cid30, cid70) <- submit p.owner do
+    exerciseCmd assetCid Split with splitAmount = 30.0
+  archived <- queryContractId p.owner assetCid
+  assertMsg "分割後は元の資産がアーカイブされていること" (isNone archived)
+
+  -- 統合：2件が1件に戻る
+  mergedCid <- submit p.owner do
+    exerciseCmd cid30 Merge with otherCid = cid70
+  merged <- queryContractId p.owner mergedCid
+  fmap (.amount) merged === Some 100.0
+
+  -- 保有者の資産を条件で絞り込む
+  holdings <- queryFilter @Asset p.owner (\a -> a.instrumentId == "JGB-10Y")
+  length holdings === 1

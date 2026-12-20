@@ -1,0 +1,53 @@
+# cwd: book2-sample/ch18/collateral-app
+$ cat api/acs-raw.sh; api/acs-raw.sh
+#!/bin/bash
+# 保有者の ACS を、Asset に絞って JSON のまま1件だけ表示する
+source api/env.sh
+OFF=$(curl -s $P1/v2/state/ledger-end | jq .offset)
+jq -n --arg party "$OWNER" --arg tid "$PKG:Collateral.Asset:Asset" --argjson off "$OFF" '{
+  activeAtOffset: $off,
+  eventFormat: {
+    filtersByParty: { ($party): { cumulative: [ { identifierFilter: { TemplateFilter: { value: { templateId: $tid, includeCreatedEventBlob: false } } } } ] } },
+    verbose: true
+  }
+}' | curl -s -X POST $P1/v2/state/active-contracts -H 'Content-Type: application/json' -d @- | jq '.[0]'
+{
+  "workflowId": "",
+  "contractEntry": {
+    "JsActiveContract": {
+      "createdEvent": {
+        "offset": 35,
+        "nodeId": 0,
+        "contractId": "007dc6bdd679d04191792aef0b7164d4767a3cc56ee5100536a6527d211ac4de4dca1212206b2dcc41df3356b4a7f6b43766270d7211d0ab24b641d2fb17103306fc08c15f",
+        "templateId": "10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset",
+        "contractKey": null,
+        "contractKeyHash": "",
+        "createArgument": {
+          "custodian": "Custodian::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c",
+          "owner": "Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c",
+          "instrumentId": "JGB-10Y",
+          "amount": "100.0000000000"
+        },
+        "createdEventBlob": "",
+        "interfaceViews": [],
+        "witnessParties": [
+          "Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c"
+        ],
+        "signatories": [
+          "Custodian::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c",
+          "Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c"
+        ],
+        "observers": [],
+        "createdAt": "2026-12-12T06:44:57.718334Z",
+        "packageName": "collateral-app-main",
+        "representativePackageId": "10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d",
+        "acsDelta": true
+      },
+      "synchronizerId": "local::1220c5b6a8097a048c7e43289805306fa7cc1dbbc45d8d264f304d65077204019bfd",
+      "reassignmentCounter": 0,
+      "recordTime": "2026-12-12T06:44:59.489643Z"
+    }
+  },
+  "streamContinuationToken": "CgIIChIEYWBghg=="
+}
+[exit 0]

@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch02/collateral-app
+$ dpm version --active; cd test && dpm version --active
+3.8.0
+3.8.0
+[exit 0]

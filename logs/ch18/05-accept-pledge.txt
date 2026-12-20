@@ -1,0 +1,18 @@
+# cwd: book2-sample/ch18/collateral-app
+$ cat api/accept-pledge.sh; REQ=$(jq -r .requestCid node/init-result.json); ASSET=$(jq -r '.assets[0]' node/init-result.json); api/accept-pledge.sh $REQ $ASSET
+#!/bin/bash
+# 保有者が participant1 から、担保の依頼（PledgeRequest）に資産を指定して応じる（AcceptPledge）
+# 使い方: api/accept-pledge.sh <PledgeRequest の contractId> <Asset の contractId>
+source api/env.sh
+jq -n --arg tid "$PKG:Collateral.Pledge:PledgeRequest" --arg cid "$1" --arg asset "$2" --arg owner "$OWNER" '{
+  commands: {
+    commands: [ { ExerciseCommand: { templateId: $tid, contractId: $cid, choice: "AcceptPledge", choiceArgument: { assetCid: $asset } } } ],
+    commandId: ("accept-" + (now | tostring)),
+    userId: "owner",
+    actAs: [ $owner ]
+  }
+}' | curl -s -X POST $P1/v2/commands/submit-and-wait-for-transaction -H 'Content-Type: application/json' -d @- | events
+ArchivedEvent Collateral.Pledge:PledgeRequest 00f35abfe4f2585004d8… 
+ArchivedEvent Collateral.Asset:Asset 007dc6bdd679d0419179… 
+CreatedEvent Collateral.Asset:Asset 006af63b2d81b7815188… 
+[exit 0]

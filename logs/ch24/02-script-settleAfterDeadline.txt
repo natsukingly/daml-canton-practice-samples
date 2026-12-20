@@ -1,0 +1,8 @@
+# cwd: book2-sample/ch24/collateral-app/test
+$ dpm script --ide-ledger --static-time --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.DvpTest:settleAfterDeadline 2>&1 | grep -v CoordinatedShutdown; echo '# 参考: --static-time を付けないと passTime が失敗する'; dpm script --ide-ledger --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.DvpTest:settleAfterDeadline 2>&1 | grep -v CoordinatedShutdown | head -2
+[DA.Internal.Prelude:557]: \"settleBefore \\12434\\36942\\12366\\12390\\12356\\12427\"
+Test.DvpTest:settleAfterDeadline SUCCESS
+# 参考: --static-time を付けないと passTime が失敗する
+Test.DvpTest:settleAfterDeadline FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command SetTime failed: setTime is not supported in wallclock mode
+Daml stacktrace:
+[exit 0]

@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch09/collateral-app/test
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --ide-ledger --script-name Test.KeysTest:duplicateKeys 2>&1 | grep -v CoordinatedShutdown
+Test.KeysTest:duplicateKeys SUCCESS
+[exit 0]

@@ -1,0 +1,94 @@
+# 変更: variants/ch06/no-observer を ch06/collateral-app に上書きした複製で実行
+# 差分:
+--- ch06/collateral-app/./main/daml/Collateral/Asset.daml	2026-12-12 15:05:57
++++ ./main/daml/Collateral/Asset.daml	2026-12-12 15:06:44
+@@ -20,7 +20,6 @@
+     lock         : Optional PledgeLock -- 担保に入っていれば Some
+   where
+     signatory custodian, owner
+-    observer fmap (.pledgee) lock
+     ensure amount > 0.0
+ 
+     -- 数量を2つに分ける。元の資産はアーカイブされ、2件が新しく作られる
+--- ch06/collateral-app/./test/daml/Test/PledgeTest.daml	2026-12-12 15:05:57
++++ ./test/daml/Test/PledgeTest.daml	2026-12-12 15:06:44
+@@ -26,9 +26,9 @@
+   lockedCid <- submit owner do
+     exerciseCmd assetCid Pledge with pledgee; pledgeId = "PLEDGE-001"
+ 
+-  -- ロック後は observer になった担保権者から見える
++  -- observer が無いので、ロック後も担保権者からは見えない
+   after <- query @Asset pledgee
+-  assertMsg "ロック後は担保権者から1件見えること" (length after == 1)
++  assertMsg "ロック後も担保権者から見えないこと" (null after)
+ 
+   -- 担保権者が担保から外す
+   releasedCid <- submit pledgee do
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    9:1-9:15
+Source:   Script: lockAndRelease
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.PledgeTest:34:18:
+  Attempt to fetch or exercise a contract not visible to the reading parties.
+  Contract: 
+    #1:1 (Collateral.Asset:Asset@823a1803536cf0c1bb6f8eb67f58a60ac8fa1625ed4b9b3237dd88e614968807)
+  actAs: 'Pledgee-9cefe94d'
+  readAs:
+  Disclosed to: 'Custodian-c812a76d', 'Owner-40b5f04b'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.PledgeTest:14:15)
+  #0:0
+  │   consumed by: #1:0
+  │   referenced by #1:0
+  │   disclosed to (since): 'Custodian-c812a76d' (0),
+                            'Owner-40b5f04b' (0)
+  └─> 'Custodian-c812a76d' and 'Owner-40b5f04b' create Collateral.Asset:Asset@823a1803536cf0c1bb6f8eb67f58a60ac8fa1625ed4b9b3237dd88e614968807
+                                                with
+                                                  custodian = 'Custodian-c812a76d';
+                                                  owner = 'Owner-40b5f04b';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.PledgeTest:26:16)
+  #1:0
+  │   disclosed to (since): 'Custodian-c812a76d' (1),
+                            'Owner-40b5f04b' (1)
+  └─> 'Owner-40b5f04b' exercises Pledge on #0:0 (Collateral.Asset:Asset@823a1803536cf0c1bb6f8eb67f58a60ac8fa1625ed4b9b3237dd88e614968807)
+                       with
+                         pledgee = 'Pledgee-9cefe94d'; pledgeId = "PLEDGE-001"
+      children:
+      #1:1
+      │   disclosed to (since): 'Custodian-c812a76d' (1),
+                                'Owner-40b5f04b' (1)
+      └─> 'Custodian-c812a76d' and 'Owner-40b5f04b' create Collateral.Asset:Asset@823a1803536cf0c1bb6f8eb67f58a60ac8fa1625ed4b9b3237dd88e614968807
+                                                    with
+                                                      custodian = 'Custodian-c812a76d';
+                                                      owner = 'Owner-40b5f04b';
+                                                      instrumentId = "JGB-10Y";
+                                                      amount = 100.0000000000;
+                                                      lock =
+                                                        some (Collateral.Asset:PledgeLock@823a1803536cf0c1bb6f8eb67f58a60ac8fa1625ed4b9b3237dd88e614968807 with
+                                                                pledgee = 'Pledgee-9cefe94d';
+                                                                pledgeId = "PLEDGE-001")[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 3 passed
+Failed tests (passing tests omitted):
+daml/Test/PledgeTest.daml: 1 test failed: lockAndRelease
+[dpm test exit 1]
+[exit 1]

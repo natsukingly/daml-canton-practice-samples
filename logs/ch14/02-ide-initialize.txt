@@ -1,0 +1,12 @@
+# cwd: book2-sample/ch14/collateral-app
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --ide-ledger --script-name Init:initialize --output-file <book2-sample>/logs/ch14/out/ide-init-result.json 2>&1 | grep -v CoordinatedShutdown; cat <book2-sample>/logs/ch14/out/ide-init-result.json
+{
+  "pledgee": "Pledgee",
+  "assets": ["00c065d8d702fa46a7cd489389e079f3259f5caa0b3fbc85f310ae7cf15a046c4668852a89f7e59881e9223816637f8df8156566c178a82d3a2769bd3a48f6694d", "0096d7e44f07abb8bf4ce2b7e7ad04beab7fb559e3f93ffb577ae62794f8dc17125d3bad021f09f78152f9f513581df32e3baa06e6c0eb85b68f24abe26bbb28b7"],
+  "agent": "Agent",
+  "requestCid": "00cc67c9813f7665994b8edbfc383d6fb901de00c7ecb7e4295808f2ebc6351a37c93d9a783a8f130a226a9cc9cf207505ede9697843e44ac53b625e0dde5deded",
+  "custodian": "Custodian",
+  "agentRole": "00aa9c6f6758907e139a31277c8e40ee058bb7735924a33fc593290d80afdc8c586b0a9b27fabcffc58949c9c77ae234b0ceed65e1fee72b3b45e74915535901fc",
+  "owner": "Owner"
+}
+[exit 0]

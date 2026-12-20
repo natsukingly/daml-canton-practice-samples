@@ -1,0 +1,16 @@
+# cwd: book2-sample/ch19/collateral-app
+$ eval "$(node/parties.sh)"; export CUSTODIAN OWNER PLEDGEE; cd clients/java && mvn -B -q exec:java 2>&1 | grep -v SLF4J; echo "[mvn exit ${PIPESTATUS[0]}]"
+1. create  : offset=62 | Created Asset
+2. split   : offset=65 | Exercised Asset.Split | Created Asset | Created Asset
+   result  : _1=00b60cd2835929b9… _2=002ab84461f72a69…
+3. valuate : offset=69 | Exercised Asset.Valuate → 4960.0000000000
+4. request : offset=51 | Created PledgeRequest
+5. accept  : offset=74 | Exercised PledgeRequest.AcceptPledge | Exercised Asset.Pledge | Created Asset
+6. withdraw: offset=77 | Created WithdrawalRequest
+7. approve : offset=60 | Exercised WithdrawalRequest.ApproveWithdrawal | Exercised Asset.Release | Created Asset → 001127373268ce06…
+8a. split 100 of 30: status=FAILED_PRECONDITION reason=DAML_FAILURE
+    DAML_FAILURE(9,3394900b): Interpretation error: Error: User failure: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed (error category 9): 分割する数量…
+8b. split archived : status=NOT_FOUND reason=CONTRACT_NOT_FOUND
+    CONTRACT_NOT_FOUND(11,3df77066): Contract could not be found with id 00c59403d6b0c3bd53c3cb6429543efd167a528c5ddc31bc0a3a997656c4cafe10ca1212205ebba241191ca4c14…
+[mvn exit 0]
+[exit 0]

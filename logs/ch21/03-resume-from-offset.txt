@@ -1,0 +1,20 @@
+# cwd: book2-sample/ch21/collateral-app
+$ eval "$(node/parties.sh)"; export PLEDGEE AGENT; source api/env.sh
+echo "--- 購読を止めている間に、保有者が引き出しを依頼し（p1）、担保権者が承認する（p2）"
+L=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-2Y\" and .lock != null"); api/request-withdrawal.sh $L
+W=$(api/cid.sh $P2 $PLEDGEE Collateral.Pledge:WithdrawalRequest); api/approve-withdrawal.sh $W
+echo "--- 購読を再開する"
+cd clients/java && mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="6" 2>&1 | grep -v SLF4J
+--- 購読を止めている間に、保有者が引き出しを依頼し（p1）、担保権者が承認する（p2）
+CreatedEvent Collateral.Pledge:WithdrawalRequest 00c479172defff9cadff… 
+ArchivedEvent Collateral.Pledge:WithdrawalRequest 00c479172defff9cadff… 
+ArchivedEvent Collateral.Asset:Asset 00836a7888766b6680ed… 
+--- 購読を再開する
+resume from saved offset 74
+update offset 81 (1 events)
+  created  WithdrawalRequest 00c479172defff9c… 
+update offset 83 (2 events)
+  archived WithdrawalRequest 00c479172defff9c…
+  archived Asset 00836a7888766b66…
+stop. saved offset 83
+[exit 0]

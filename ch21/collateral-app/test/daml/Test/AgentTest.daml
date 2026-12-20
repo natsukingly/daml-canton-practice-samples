@@ -1,0 +1,44 @@
+module Test.AgentTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import Collateral.Agent
+import Test.Fixtures
+
+-- 代行者は委任状で権限を得るが、依頼と担保は見えないので、そのままでは行使できない。
+-- 担保権者の読み取り権限（readAs）を併せて持つと行使できる
+agentApprovesWithdrawal : Script ()
+agentApprovesWithdrawal = script do
+  p <- allocateParties
+  assetCid      <- issueAsset p "JGB-10Y" 100.0
+  lockedCid     <- pledgeAsset p "PLEDGE-001" assetCid
+  withdrawalCid <- requestWithdrawal p lockedCid
+  roleCid <- submit p.pledgee do
+    createCmd CollateralAgent with pledgee = p.pledgee; agent = p.agent
+
+  submitMustFail p.agent do
+    exerciseCmd roleCid AgentValuate with assetCid = lockedCid; price = 0.98
+  submitMustFail p.agent do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = withdrawalCid
+
+  value <- submit (actAs p.agent <> readAs p.pledgee) do
+    exerciseCmd roleCid AgentValuate with assetCid = lockedCid; price = 0.98
+  value === 98.0
+  releasedCid <- submit (actAs p.agent <> readAs p.pledgee) do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = withdrawalCid
+  released <- queryContractId p.owner releasedCid
+  fmap (.lock) released === Some None
+
+-- 委任状をアーカイブすると、代行者は行使できなくなる
+revokeAgent : Script ()
+revokeAgent = script do
+  p <- allocateParties
+  assetCid      <- issueAsset p "JGB-10Y" 100.0
+  lockedCid     <- pledgeAsset p "PLEDGE-001" assetCid
+  withdrawalCid <- requestWithdrawal p lockedCid
+  roleCid <- submit p.pledgee do
+    createCmd CollateralAgent with pledgee = p.pledgee; agent = p.agent
+  submit p.pledgee do
+    archiveCmd roleCid
+  submitMustFail (actAs p.agent <> readAs p.pledgee) do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = withdrawalCid

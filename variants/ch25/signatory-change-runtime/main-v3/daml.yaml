@@ -1,0 +1,9 @@
+sdk-version: 3.8.0
+name: collateral-app-main
+source: daml
+version: 0.0.3
+dependencies:
+  - daml-prim
+  - daml-stdlib
+# 失敗例：v2 から signatory だけを変えた v3。ビルドは警告で通る
+upgrades: ../main-v2/.daml/dist/collateral-app-main-0.0.2.dar

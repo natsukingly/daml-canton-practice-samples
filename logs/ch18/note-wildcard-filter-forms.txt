@@ -1,0 +1,20 @@
+# cwd: book2-sample/ch14/collateral-app。新しい sandbox（main の DAR）に Init:initialize を流した後、保有者の ACS を2つの形の filter で取った
+# misplaced: cumulative の要素に wildcardFilter を直接書いた形（第18章の旧コード）。identifierFilter: cumulative の要素の identifierFilter に WildcardFilter を書いた形
+$ wild.sh http://localhost:6864 $OWNER
+--- misplaced includeCreatedEventBlob=false
+{"template":"Collateral.Asset:Asset","contractId":"004069d74dcefcf7c58d","blobChars":0}
+{"template":"Collateral.Asset:Asset","contractId":"007095e4b2b55e658187","blobChars":0}
+{"template":"Collateral.Pledge:PledgeRequest","contractId":"00880cb28587b78b1a69","blobChars":0}
+--- misplaced includeCreatedEventBlob=true
+{"template":"Collateral.Asset:Asset","contractId":"004069d74dcefcf7c58d","blobChars":0}
+{"template":"Collateral.Asset:Asset","contractId":"007095e4b2b55e658187","blobChars":0}
+{"template":"Collateral.Pledge:PledgeRequest","contractId":"00880cb28587b78b1a69","blobChars":0}
+--- identifierFilter includeCreatedEventBlob=false
+{"template":"Collateral.Asset:Asset","contractId":"004069d74dcefcf7c58d","blobChars":0}
+{"template":"Collateral.Asset:Asset","contractId":"007095e4b2b55e658187","blobChars":0}
+{"template":"Collateral.Pledge:PledgeRequest","contractId":"00880cb28587b78b1a69","blobChars":0}
+--- identifierFilter includeCreatedEventBlob=true
+{"template":"Collateral.Asset:Asset","contractId":"004069d74dcefcf7c58d","blobChars":816}
+{"template":"Collateral.Asset:Asset","contractId":"007095e4b2b55e658187","blobChars":812}
+{"template":"Collateral.Pledge:PledgeRequest","contractId":"00880cb28587b78b1a69","blobChars":840}
+[exit 0]

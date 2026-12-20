@@ -1,0 +1,16 @@
+# 出どころ: book2-env/logs/01-sdk.log の先頭ブロック（2026-12-12 の環境疎通、book2-env/RUNLOG-env.md 01-sdk）をそのまま写した。第2章 2.3 の2つ目の版確認
+$ date; uname -m; sw_vers -productVersion; dpm --version; dpm version --active; java -version; node -v; npm -v; docker version --format "{{.Server.Version}}"; docker info --format "mem={{.MemTotal}} cpus={{.NCPU}}"
+Sat Dec 12 14:55:56 JST 2026
+arm64
+15.2
+version: 1.1.4-snapshot-20261120.217.0.v2e3d92d
+build: 2e3d92d
+buildDate: 2e3d92d
+3.8.0
+openjdk version "17.0.6" 2023-01-17 LTS
+OpenJDK Runtime Environment Zulu17.40+19-CA (build 17.0.6+10-LTS)
+OpenJDK 64-Bit Server VM Zulu17.40+19-CA (build 17.0.6+10-LTS, mixed mode, sharing)
+v22.23.5
+10.9.9
+29.8.2
+mem=10416644096 cpus=10

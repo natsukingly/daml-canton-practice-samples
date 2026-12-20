@@ -1,0 +1,77 @@
+module Collateral.Asset where
+
+import DA.Optional (isNone)
+
+-- 担保のロック。誰のための担保か（担保権者）と、担保の番号を持つ
+data PledgeLock = PledgeLock
+  with
+    pledgee  : Party  -- 担保権者
+    pledgeId : Text   -- 担保の番号
+  deriving (Eq, Show)
+
+-- 保管機関（custodian）が管理し、保有者（owner）が持つ資産。
+-- 担保に差し入れる国債などを想定する。
+template Asset
+  with
+    custodian    : Party              -- 保管機関
+    owner        : Party              -- 保有者
+    instrumentId : Text               -- 銘柄
+    amount       : Decimal            -- 数量
+    lock         : Optional PledgeLock -- 担保に入っていれば Some
+  where
+    signatory custodian, owner, fmap (.pledgee) lock
+    ensure amount > 0.0
+
+    -- 数量を2つに分ける。元の資産はアーカイブされ、2件が新しく作られる
+    choice Split : (ContractId Asset, ContractId Asset)
+      with
+        splitAmount : Decimal
+      controller owner
+      do
+        assertMsg "担保に入っている資産は分割できない" (isNone lock)
+        assertMsg "分割する数量は0より大きく、元の数量より小さくする"
+          (splitAmount > 0.0 && splitAmount < amount)
+        first  <- create this with amount = splitAmount
+        second <- create this with amount = amount - splitAmount
+        pure (first, second)
+
+    -- 同じ保管機関・保有者・銘柄の資産を1件にまとめる
+    choice Merge : ContractId Asset
+      with
+        otherCid : ContractId Asset
+      controller owner
+      do
+        other <- fetch otherCid
+        assertMsg "担保に入っている資産はまとめられない" (isNone lock && isNone other.lock)
+        assertMsg "保管機関・保有者・銘柄が同じ資産だけをまとめられる"
+          (other.custodian == custodian && other.owner == owner
+            && other.instrumentId == instrumentId)
+        archive otherCid
+        create this with amount = amount + other.amount
+
+    -- 単価を渡して評価額を返す。資産はアーカイブされない
+    nonconsuming choice Valuate : Int
+      with
+        price : Decimal
+      controller owner
+      do
+        pure (truncate (amount * price))
+
+    -- 担保に入れる。担保権者も signatory に加わるので、保有者と担保権者の両方の権限が要る
+    choice Pledge : ContractId Asset
+      with
+        pledgee  : Party
+        pledgeId : Text
+      controller owner, pledgee
+      do
+        assertMsg "すでに担保に入っている" (isNone lock)
+        create this with lock = Some PledgeLock with pledgee; pledgeId
+
+    -- 担保から外す。行使できるのはロックしている担保権者だけ
+    choice Release : ContractId Asset
+      with
+        pledgee : Party
+      controller pledgee
+      do
+        assertMsg "この担保権者のロックではない" (fmap (.pledgee) lock == Some pledgee)
+        create this with lock = None

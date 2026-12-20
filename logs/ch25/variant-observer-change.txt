@@ -1,0 +1,47 @@
+# 変更: variants/ch25/observer-change を ch25/collateral-app に上書きした複製で実行
+# 差分:
+--- ch25/collateral-app/./main-v2/daml/Collateral/Pledge.daml	2026-12-12 18:07:42
++++ ./main-v2/daml/Collateral/Pledge.daml	2026-12-12 18:09:18
+@@ -13,7 +13,7 @@
+     deadline     : Optional Time  -- v2 で追加：差し入れの期限（v1 のコントラクトでは None になる）
+   where
+     signatory pledgee
+-    observer owner
++    observer owner, pledgee
+     ensure minAmount > 0.0
+ 
+     -- 保有者が資産を指定して応じる。担保権者の権限（signatory）と
+# cwd: collateral-app/.
+$ <book2-sample>/tools/upgrade-steps.sh
+$ cd main-v2 && dpm build   # daml.yaml に upgrades: ../main/.daml/dist/collateral-app-main-0.0.1.dar
+Severity: DsWarning
+warning while type checking template Collateral.Pledge.PledgeRequest observers:
+  The upgraded template PledgeRequest has changed the definition of its observers.
+  There are 2 differences in the expression, including:
+    Name owner and name pledgee differ for the following reason: Nothing
+    Expression is structurally different.
+  Upgrade this warning to an error -Werror=upgraded-template-expression-changed
+  Disable this warning entirely with -Wno-upgraded-template-expression-changed
+[dpm build exit 0]
+$ (upgrades: を外して main-v2 をビルドし直す)
+[dpm build exit 0]
+$ dpm upgrade-check --both main/.daml/dist/collateral-app-main-0.0.1.dar main-v2/.daml/dist/collateral-app-main-0.0.2.dar
+INFO com.digitalasset.canton.platform.apiserver.services.admin.PackageUpgradeValidator -- Typechecking upgrades for lineage of package-name collateral-app-main.
+INFO com.digitalasset.canton.platform.apiserver.services.admin.PackageUpgradeValidator -- Package 1473b600243d43e7564ce47cc29024d43511e59284cd7b36c62d3f4b03a27b5c (collateral-app-main v0.0.2) claims to upgrade package 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d (collateral-app-main v0.0.1)
+INFO com.digitalasset.canton.platform.apiserver.services.admin.PackageUpgradeValidator -- Typechecking upgrades for lineage of package-name collateral-app-main succeeded.
+Upgrade checking main/.daml/dist/collateral-app-main-0.0.1.dar gave following error(s):
+File:     main/.daml/dist/collateral-app-main-0.0.1.dar
+Hidden:   no
+Range:    6:10-13:33
+Source:   Daml-LF typechecker
+Severity: DsWarning
+Message: 
+warning while type checking template Collateral.Pledge.PledgeRequest observers:
+  The upgraded template PledgeRequest has changed the definition of its observers.
+  There are 2 differences in the expression, including:
+    Name owner and name pledgee differ for the following reason: Nothing
+    Expression is structurally different.
+  Upgrade this warning to an error -Werror=upgraded-template-expression-changed
+  Disable this warning entirely with -Wno-upgraded-template-expression-changed
+[upgrade-check exit 0]
+[exit 0]

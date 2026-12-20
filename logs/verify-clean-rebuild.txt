@@ -1,0 +1,27 @@
+# 第2〜14章のスナップショットを .daml なしで scratchpad に複製し、bt.sh を流した結果（2026-12-12）
+ch02 exit 0
+ch02: Test Summary (collateral-app-test): 1 passed
+ch03 exit 0
+ch03: Test Summary (collateral-app-test): 1 passed
+ch04 exit 0
+ch04: Test Summary (collateral-app-test): 1 passed
+ch05 exit 0
+ch05: Test Summary (collateral-app-test): 2 passed
+ch06 exit 0
+ch06: Test Summary (collateral-app-test): 4 passed
+ch07 exit 0
+ch07: Test Summary (collateral-app-test): 5 passed
+ch08 exit 0
+ch08: Test Summary (collateral-app-test): 8 passed
+ch09 exit 0
+ch09: Test Summary (collateral-app-test): 10 passed
+ch10 exit 0
+ch10: Test Summary (collateral-app-test): 12 passed
+ch11 exit 0
+ch11: Test Summary (collateral-app-test): 12 passed
+ch12 exit 0
+ch12: Test Summary (collateral-app-test): 18 passed
+ch13 exit 0
+ch13: Test Summary (collateral-app-test): 20 passed
+ch14 exit 0
+ch14: Test Summary (collateral-app-test): 21 passed

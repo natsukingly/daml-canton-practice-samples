@@ -1,0 +1,8 @@
+# 2026-12-13 参考：Docker を使わず、Homebrew の PostgreSQL 14.18（macOS、127.0.0.1:55432、利用者 pqs）で 26.7 を試した記録。本文には使わない
+# 1) b2_ha_participant を作らずに起動
+FATAL: database "b2_ha_participant" does not exist
+# 2) create database b2_ha_participant の後に起動（240 秒待っても起動が終わらず、プロセスを止めた）
+ERROR: invalid value for parameter "client_connection_check_interval": 5000
+client_connection_check_interval must be set to 0 on platforms that lack POLLRDHUP.
+接続の失敗の回数: 43
+# 読み方: replication を有効にした participant の接続は client_connection_check_interval を設定する。macOS の PostgreSQL はこの設定を受け付けないため、この環境では複製の確認はできない

@@ -1,0 +1,64 @@
+module Token.Dvp where
+
+import Splice.Api.Token.MetadataV1
+import Splice.Api.Token.HoldingV1 (InstrumentId)
+import Splice.Api.Token.AllocationV1
+
+-- 売り手（国債を渡す）が買い手（現金を渡す）に、DvP の取引を申し込む
+template DvPProposal
+  with
+    seller   : Party
+    buyer    : Party
+    executor : Party
+    tradeId  : Text
+    bond     : InstrumentId
+    bondAmount : Decimal
+    cash     : InstrumentId
+    cashAmount : Decimal
+  where
+    signatory seller
+    observer buyer
+
+    choice AcceptDvP : ContractId DvPAgreement
+      controller buyer
+      do create DvPAgreement with ..
+
+-- 売り手と買い手が合意した DvP。executor（決済の代行者）だけが Settle を行使できる。
+-- 2者の signatory の権限と executor の権限がここで合わさり、2本の Allocation を1つのトランザクションで実行できる
+template DvPAgreement
+  with
+    seller   : Party
+    buyer    : Party
+    executor : Party
+    tradeId  : Text
+    bond     : InstrumentId
+    bondAmount : Decimal
+    cash     : InstrumentId
+    cashAmount : Decimal
+  where
+    signatory seller, buyer
+    observer executor
+
+    choice Settle : (Allocation_ExecuteTransferResult, Allocation_ExecuteTransferResult)
+      with
+        bondAllocation : ContractId Allocation
+        cashAllocation : ContractId Allocation
+      controller executor
+      do
+        b <- view <$> fetch bondAllocation
+        c <- view <$> fetch cashAllocation
+        -- 割り当てが、この取引の2本の leg と一致しているかを view だけで確かめる（実装のテンプレートは知らなくてよい）
+        assertMsg "国債の leg が合わない" (matches b executor tradeId seller buyer bond bondAmount)
+        assertMsg "現金の leg が合わない" (matches c executor tradeId buyer seller cash cashAmount)
+        let extra = ExtraArgs with context = emptyChoiceContext; meta = emptyMetadata
+        rb <- exercise bondAllocation Allocation_ExecuteTransfer with extraArgs = extra
+        rc <- exercise cashAllocation Allocation_ExecuteTransfer with extraArgs = extra
+        pure (rb, rc)
+
+-- Allocation の view が、期待する leg（executor・取引番号・送り手・受け手・銘柄・数量）と一致するか
+matches : AllocationView -> Party -> Text -> Party -> Party -> InstrumentId -> Decimal -> Bool
+matches v executor tradeId from to inst amt =
+  let s = v.allocation.settlement
+      l = v.allocation.transferLeg
+  in s.executor == executor && s.settlementRef.id == tradeId
+     && l.sender == from && l.receiver == to && l.instrumentId == inst && l.amount == amt

@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch18/collateral-app
+$ api/flat-commands.sh
+Invalid value for: body (Missing required field at 'commands.commands', Missing required field at 'commands.commandId', Missing required field at 'commands.actAs')
+HTTP 400
+[exit 0]

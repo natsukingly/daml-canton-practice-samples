@@ -1,0 +1,7 @@
+$ dpm sandbox  --dar collateral-app-main-0.0.1.dar
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:notVisible --ledger-host localhost --ledger-port 6865
+[DA.Internal.Prelude:557]: Could not find contract with ID(s) 005eee06bb17448ac17df6eb3eedc4050911fb831be21e2ef863c68f3b47c6744dca121220bb4d5c16fd5be2ec36e6652140a6f6df633a2438db2d195e047db775e459b0b2.
+Test.FailureTest:notVisible FAILURE (com.digitalasset.daml.lf.engine.free.InterpretationError: Error: User failure: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed (error category 9): メッセージに「NotVisible」が無い: Could not find contract with ID(s) 005eee06bb17448ac17df6eb3eedc4050911fb831be21e2ef863c68f3b47c6744dca121220bb4d5c16fd5be2ec36e6652140a6f6df633a2438db2d195e047db775e459b0b2.)
+[dpm script exit 1]

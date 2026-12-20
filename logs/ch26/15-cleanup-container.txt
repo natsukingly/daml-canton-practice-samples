@@ -1,0 +1,12 @@
+# cwd: book2-sample/ch26/collateral-app
+$ docker ps -a --filter name=^b2run- --format "{{.Names}} {{.Status}}"
+docker stop b2run-pqs-pg && docker rm b2run-pqs-pg
+docker ps -a --filter name=^b2run- --format "{{.Names}} {{.Status}}"; echo "# b2run- で始まるコンテナは残っていない"
+b2run-pqs-pg Up 35 minutes
+b2run-pqs-pg
+b2run-pqs-pg
+# b2run- で始まるコンテナは残っていない
+[exit 0]
+$ docker volume rm 7235c720ca15…   # b2run-pqs-pg の作成時刻（2026-12-12T08:53:26Z）と一致する匿名ボリュームだけを消す
+7235c720ca15
+[exit 0]

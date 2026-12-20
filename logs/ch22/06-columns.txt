@@ -1,0 +1,34 @@
+# cwd: book2-sample/ch22/collateral-app
+$ docker exec -i b2run-pqs-pg psql -U pqs -d pqs -e < pqs/columns.sql
+select string_agg(attname, ', ' order by attnum) as activation_columns from pg_attribute where attrelid = 'activation'::regclass and attnum > 0;
+                                                                                                                                                                                         activation_columns                                                                                                                                                                                         
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ template_fqn, payload_type, contract_id, payload, contract_key, metadata, created_effective_at, redaction_id, package_name, package_version, package_id, signatories, observers, creation_package_id, contract_key_hash, activate_event_pk, activate_event_id, activated_at_ix, activated_at_offset, activated_at_record_time, activation_type, witnesses, source_synchronizer_id, synchronizer_id
+(1 row)
+
+select string_agg(attname, ', ' order by attnum) as deactivation_columns from pg_attribute where attrelid = 'deactivation'::regclass and attnum > 0;
+                                                                                                                                                                                                         deactivation_columns                                                                                                                                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ template_fqn, payload_type, contract_id, payload, contract_key, metadata, created_effective_at, archived_effective_at, redaction_id, package_name, package_version, package_id, signatories, observers, creation_package_id, contract_key_hash, deactivate_event_pk, deactivate_event_id, deactivated_at_ix, deactivated_at_offset, deactivated_at_record_time, deactivation_type, witnesses, synchronizer_id, target_synchronizer_id
+(1 row)
+
+select created_at_ix, domain_id from activations('collateral-app-main:Collateral.Asset:Asset') limit 1;
+ERROR:  column "created_at_ix" does not exist
+LINE 1: select created_at_ix, domain_id from activations('collateral...
+               ^
+select count(*) as creates from creates('collateral-app-main:Collateral.Asset:Asset');
+ creates 
+---------
+      12
+(1 row)
+
+select count(*) as archives from archives('collateral-app-main:Collateral.Asset:Asset');
+ archives 
+----------
+        8
+(1 row)
+
+select count(*) from active('#collateral-app-main:Collateral.Asset:Asset');
+ERROR:  Identifier not found: #collateral-app-main:Collateral.Asset:Asset
+CONTEXT:  PL/pgSQL function __contract_tpe4name(text) line 7 at RAISE
+[exit 0]

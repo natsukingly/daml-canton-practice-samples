@@ -1,0 +1,83 @@
+# cwd: book2-sample/ch22/collateral-app
+$ printf "help\nactive\nactive collateral-app-main:Collateral.Asset:Asset\nexit\n" | dpm daml-shell --no-tty --disable-color --postgres-port 55432 --postgres-username pqs --postgres-password pqs --postgres-database pqs 2>&1 | head -120
+Connecting to jdbc:postgresql://localhost:55432/pqs...
+
+Connected to jdbc:postgresql://localhost:55432/pqs
+
+NAME
+    help - Display usage instructions
+
+SYNOPSIS
+    help [<command>]
+
+DESCRIPTION
+    CLI to interact with a PQS database.
+    
+    Available commands:
+      * active - active contracts
+      * archives - archived contracts
+      * compare-contracts - compare two contracts
+      * connect - connect to JDBC URL
+      * contract - contract by ID
+      * creates - created contracts
+      * disconnect - close database connection
+      * exercise - choice by event-id
+      * exercises - exercised choices
+      * go - upper offset bound
+      * help - Display usage instructions
+      * net-changes - net contract counts
+      * quit - quit the shell
+      * set - configure application settings
+      * transaction - transaction details
+    
+    Available filters:
+      * csv - transform table data to csv format
+      * export - write output to local file
+      * grep - filter output by pattern
+      * head - take first n lines
+      * tail - take last n lines
+    
+    In addition to above built-in filters, any of the available system binaries
+    can be used as filters and will receive the command output as stdin.
+
+┌─────────────────────────────────────────────────────┬──────────┬───────┐
+│ Identifier                                          │ Type     │ Count │
+╞═════════════════════════════════════════════════════╪══════════╪═══════╡
+│ collateral-app-main:Collateral.Asset:Asset          │ Template │     4 │
+├─────────────────────────────────────────────────────┼──────────┼───────┤
+│ collateral-app-main:Collateral.Pledge:PledgeRequest │ Template │     1 │
+└─────────────────────────────────────────────────────┴──────────┴───────┘
+
+┌──────────────┬─────────────────┬───────────────────────┬──────────────┬───────────────────┬────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────┐
+│ Activated at │ Activation type │ Contract ID           │ Contract Key │ Contract Key Hash │ Payload                                                                                    │ Synchronizer                 │
+╞══════════════╪═════════════════╪═══════════════════════╪══════════════╪═══════════════════╪════════════════════════════════════════════════════════════════════════════════════════════╪══════════════════════════════╡
+│ 57           │ create          │ 0015a0ed18d251a58538… │              │                   │ lock: null                                                                                 │ local::1220c5b6a8097a048c7e… │
+│              │                 │                       │              │                   │ owner: Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c         │                              │
+│              │                 │                       │              │                   │ amount: 100.0000000000                                                                     │                              │
+│              │                 │                       │              │                   │ custodian: Custodian::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c │                              │
+│              │                 │                       │              │                   │ instrumentId: JGB-10Y                                                                      │                              │
+├──────────────┼─────────────────┼───────────────────────┼──────────────┼───────────────────┼────────────────────────────────────────────────────────────────────────────────────────────┼──────────────────────────────┤
+│ 65           │ create          │ 00b60cd2835929b96faa… │              │                   │ lock: null                                                                                 │ local::1220c5b6a8097a048c7e… │
+│              │                 │                       │              │                   │ owner: Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c         │                              │
+│              │                 │                       │              │                   │ amount: 30.0000000000                                                                      │                              │
+│              │                 │                       │              │                   │ custodian: Custodian::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c │                              │
+│              │                 │                       │              │                   │ instrumentId: JGB-2Y                                                                       │                              │
+├──────────────┼─────────────────┼───────────────────────┼──────────────┼───────────────────┼────────────────────────────────────────────────────────────────────────────────────────────┼──────────────────────────────┤
+│ 86           │ create          │ 00c9d20abdb114a320d2… │              │                   │ lock:                                                                                      │ local::1220c5b6a8097a048c7e… │
+│              │                 │                       │              │                   │   pledgee: Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce   │                              │
+│              │                 │                       │              │                   │   pledgeId: PLEDGE-003                                                                     │                              │
+│              │                 │                       │              │                   │ owner: Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c         │                              │
+│              │                 │                       │              │                   │ amount: 50.0000000000                                                                      │                              │
+│              │                 │                       │              │                   │ custodian: Custodian::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c │                              │
+│              │                 │                       │              │                   │ instrumentId: JGB-5Y                                                                       │                              │
+├──────────────┼─────────────────┼───────────────────────┼──────────────┼───────────────────┼────────────────────────────────────────────────────────────────────────────────────────────┼──────────────────────────────┤
+│ 102          │ create          │ 00996499b97d27f73e8e… │              │                   │ lock: null                                                                                 │ local::1220c5b6a8097a048c7e… │
+│              │                 │                       │              │                   │ owner: Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c         │                              │
+│              │                 │                       │              │                   │ amount: 50.0000000000                                                                      │                              │
+│              │                 │                       │              │                   │ custodian: Custodian::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c │                              │
+│              │                 │                       │              │                   │ instrumentId: JGB-2Y                                                                       │                              │
+└──────────────┴─────────────────┴───────────────────────┴──────────────┴───────────────────┴────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────┘
+
+Error: Unknown command: exit
+
+[exit 0]

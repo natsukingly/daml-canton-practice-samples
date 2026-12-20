@@ -1,0 +1,6 @@
+# cwd: book2-sample/ch02/collateral-app/test
+$ dpm test
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 passed
+daml/Test.daml: 1 test passed
+[exit 0]

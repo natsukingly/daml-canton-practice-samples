@@ -1,0 +1,19 @@
+# cwd: book2-sample/ch21/collateral-app
+$ CID=$(jq -r ".assets[0]" node/init-result.json); echo "CID=${CID:0:20}… （第17章で作った JGB-10Y。第18章で担保に入ってアーカイブ済み）"
+cd clients/java && mvn -B -q exec:java -Dexec.mainClass=com.example.client.History -Dexec.args="5011 $CID" 2>&1 | grep -v SLF4J
+echo "--- 担保権者側（p2）で同じ contractId"; mvn -B -q exec:java -Dexec.mainClass=com.example.client.History -Dexec.args="5021 $CID" 2>&1 | grep -v SLF4J | head -5
+CID=007dc6bdd679d0419179… （第17章で作った JGB-10Y。第18章で担保に入ってアーカイブ済み）
+[ERROR] Failed to execute goal org.codehaus.mojo:exec-maven-plugin:3.5.0:java (default-cli) on project collateral-java-client: An exception occurred while executing the Java class. INVALID_ARGUMENT: INVALID_ARGUMENT(8,24d6792e): The submitted request has invalid arguments: Contract id filter is supported only for ACS_DELTA transaction shape -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+--- 担保権者側（p2）で同じ contractId
+[ERROR] Failed to execute goal org.codehaus.mojo:exec-maven-plugin:3.5.0:java (default-cli) on project collateral-java-client: An exception occurred while executing the Java class. INVALID_ARGUMENT: INVALID_ARGUMENT(8,417b6062): The submitted request has invalid arguments: Contract id filter is supported only for ACS_DELTA transaction shape -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[exit 0]

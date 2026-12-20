@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch15/collateral-app
+$ canton daemon -c node/canton.conf --bootstrap node/bootstrap.canton
+BOOTSTRAP-DONE
+# BOOTSTRAP-DONE まで 25 秒（計測は記録用のスクリプトによる）

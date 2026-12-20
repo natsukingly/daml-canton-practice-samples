@@ -1,0 +1,57 @@
+# cwd: book2-sample/ch16/collateral-app
+$ printf 'participants.all\nparticipant1.health.status\nparticipant1.synchronizers.list_connected()\nexit\n' | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+[34mCompiling (synthetic)/ammonite/predef/ArgsPredef.sc[39m
+[34mCompiling <book2-sample>/ch16/collateral-app/(console)[39m
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ [36mres0[39m: [32mSeq[39m[[32mcom[39m.[32mdigitalasset[39m.[32mcanton[39m.[32mconsole[39m.[32mParticipantReference[39m] = [33mList[39m(
+  [32mParticipant 'participant1'[39m,
+  [32mParticipant 'participant2'[39m
+)
+
+@ [36mres1[39m: [32mNodeStatus[39m[[32mParticipantStatus[39m] = [32mParticipant id: PAR::participant1::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c
+Uptime: 51.23407s
+Ports: 
+	ledger: 5011
+	admin: 5012
+	json: 5013
+Connected synchronizers: 
+	local::1220c5b6a809...::38-0
+Unhealthy synchronizers: None
+Active: true
+Components: 
+	memory_storage : Ok()
+	acs-commitment-processor-manager : Ok()
+	ledger api indexer : Ok()
+	Synchronizers:
+		local::1220c5b6a809...::38-0
+			connected-synchronizer : Ok()
+			sync-ephemeral-state : Ok()
+			sequencer-client : Ok()
+			acs-commitment-processor : Ok()
+			sequencer-connection-pool : Ok()
+			sequencer-subscription-pool : Ok()
+			internal-sequencer-connection-sequencer1-0 : Ok()
+			subscription-sequencer-connection-sequencer1-0 : Ok()
+Version: 3.8.1
+Supported protocol version(s): 36, 37, 38[39m
+
+@ [36mres2[39m: [32mSeq[39m[[32mListConnectedSynchronizersResult[39m] = [33mList[39m(
+  [33mListConnectedSynchronizersResult[39m(
+    synchronizerAlias = [32mSynchronizer 'collateral'[39m,
+    physicalSynchronizerId = [32mlocal::1220c5b6a809...::38-0[39m,
+    healthy = [32mtrue[39m
+  )
+)
+
+@ [34mBye![39m
+[exit 0]

@@ -1,0 +1,11 @@
+# cwd: book2-sample/ch18/collateral-app
+$ source api/env.sh; ROLE=$(api/cid.sh $P2 $AGENT Collateral.Agent:CollateralAgent); LOCKED=$(api/cid.sh $P2 $PLEDGEE Collateral.Asset:Asset ".lock != null")
+echo "--- readAs なし"; api/agent-valuate.sh $ROLE $LOCKED 98.5
+echo "--- readAs に担保権者"; api/agent-valuate.sh $ROLE $LOCKED 98.5 $PLEDGEE
+--- readAs なし
+{"code":"CONTRACT_NOT_FOUND","cause":"Contract could not be found with id 006af63b2d81b7815188000cc25dc78a64334d57d876c8ad26eec1a6354ce72e3dca1212204b53fee5ea3402f71e1d992f83c9153f70f637aecbe8be6edcc0ec7f906bf4e9"}
+HTTP 404
+--- readAs に担保権者
+ExercisedEvent Collateral.Agent:CollateralAgent 00fc8584461b944d75aa… 9850.0000000000
+HTTP 200
+[exit 0]

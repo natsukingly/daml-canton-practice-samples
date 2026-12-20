@@ -1,0 +1,70 @@
+module Test.AssetTest where
+
+import Daml.Script
+import DA.Optional (isNone, isSome)
+import Collateral.Asset
+
+-- 保管機関と保有者の2者がそろって資産を作る
+issueAsset : Script ()
+issueAsset = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+
+  let asset = Asset with
+        custodian
+        owner
+        instrumentId = "JGB-10Y"
+        amount       = 100.0
+
+  -- 保管機関だけでは作れない（owner の同意が足りない）
+  submitMustFail custodian do
+    createCmd asset
+
+  -- 2者の権限をそろえて提出すると作れる
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd asset
+
+  found <- queryContractId owner assetCid
+  case found of
+    Some a -> assertMsg "数量が100であること" (a.amount == 100.0)
+    None   -> abort "作った資産が保有者から見えない"
+
+-- 分割・統合・評価の3つの choice を順に行使する
+splitMergeValuate : Script ()
+splitMergeValuate = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+
+  -- 評価（nonconsuming）：同じ資産がそのまま残る
+  value <- submit owner do
+    exerciseCmd assetCid Valuate with price = 0.98
+  assertMsg "評価額が98であること" (value == 98.0)
+  stillActive <- queryContractId owner assetCid
+  assertMsg "評価のあとも元の資産が残っていること" (isSome stillActive)
+
+  -- 分割（consuming）：元の資産はアーカイブされる
+  (cid30, cid70) <- submit owner do
+    exerciseCmd assetCid Split with splitAmount = 30.0
+  archived <- queryContractId owner assetCid
+  assertMsg "分割後は元の資産がアーカイブされていること" (isNone archived)
+
+  -- 統合：2件が1件に戻る
+  mergedCid <- submit owner do
+    exerciseCmd cid30 Merge with otherCid = cid70
+  merged <- queryContractId owner mergedCid
+  assertMsg "統合後の数量が100であること" (fmap (.amount) merged == Some 100.0)
+
+  -- 保管機関は controller ではないので分割できない
+  submit custodian do
+    exerciseCmd mergedCid Split with splitAmount = 10.0
+
+  -- 元の数量以上は分割できない（choice の中の assertMsg で止まる）
+  submitMustFail owner do
+    exerciseCmd mergedCid Split with splitAmount = 100.0

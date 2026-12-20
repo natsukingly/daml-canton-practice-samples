@@ -1,0 +1,80 @@
+# 変更: variants/ch05/split-too-much を ch05/collateral-app に上書きした複製で実行
+# 差分:
+--- ch05/collateral-app/./test/daml/Test/AssetTest.daml	2026-12-12 15:02:15
++++ ./test/daml/Test/AssetTest.daml	2026-12-12 15:04:23
+@@ -66,5 +66,5 @@
+     exerciseCmd mergedCid Split with splitAmount = 10.0
+ 
+   -- 元の数量以上は分割できない（choice の中の assertMsg で止まる）
+-  submitMustFail owner do
++  submit owner do
+     exerciseCmd mergedCid Split with splitAmount = 100.0
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+daml/Test/AssetTest.daml:70:5: error:
+    • Possible Daml-specific reason for the following type error:
+ERROR: Creation of DAR file failed.
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc
+[dpm build exit 1]
+----- dpm build の出力全文 -----
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <複製>/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <複製>/collateral-app.
+
+2026-12-12 06:04:23.30 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/main
+
+2026-12-12 06:04:24.88 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+
+2026-12-12 06:04:25.66 [INFO]  [build] 
+Created .daml/dist/collateral-app-main-0.0.1.dar
+
+2026-12-12 06:04:25.69 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/test
+
+2026-12-12 06:04:33.57 [INFO]  [build] 
+Compiling collateral-app-test to a DAR.
+File:    
+  <複製>/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    70:5-70:57
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:70:5: error:
+    • Possible Daml-specific reason for the following type error:
+      Tried to get a result of type ‘()’ by exercising choice ‘Split’ on template ‘Asset’ but exercising choice ‘Split’ should return type ‘(ContractId
+                                                                                                                                               Asset,
+                                                                                                                                             ContractId
+                                                                                                                                               Asset)’ instead.
+    • Couldn't match type ‘(ContractId Asset, ContractId Asset)’
+                     with ‘()’
+        arising from a functional dependency between:
+          constraint ‘HasExercise Asset Split ()’
+            arising from a use of ‘exerciseCmd’
+          instance ‘HasExercise
+                      Asset Split (ContractId Asset, ContractId Asset)’
+            at <no location info>
+    • In a stmt of a 'do' block:
+        exerciseCmd mergedCid Split {splitAmount = 100.0}
+      In the second argument of ‘submit’, namely
+        ‘do exerciseCmd mergedCid Split {splitAmount = 100.0}’
+      In a stmt of a 'do' block:
+        submit owner do exerciseCmd mergedCid Split {splitAmount = 100.0}[0m
+ERROR: Creation of DAR file failed.
+File:    
+  <複製>/collateral-app/test
+Hidden:   no
+Range:    1:1-2:1
+Source:   compiler
+Severity: DsError
+Message: 
+[0;91mFailed to build package at <複製>/collateral-app/test.
+CallStack (from HasCallStack):
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc[0m
+damlc: Error when running Shake build system:
+BadDependency "BuildMulti"
+
+[exit 1]

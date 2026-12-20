@@ -1,0 +1,61 @@
+# cwd: book2-sample/ch20/collateral-app
+$ eval "$(node/parties.sh)"; export OWNER
+(cd clients/ts && node dist/server.js > ../../api/out/server.log 2>&1 &) ; sleep 2; cat api/out/server.log
+echo "--- curl /api/assets"; curl -s 127.0.0.1:8080/api/assets
+echo; echo "--- curl /"; curl -s 127.0.0.1:8080/
+echo; pkill -f "node dist/server.js"; echo "# サーバを止めた"
+Registered template #collateral-app-main:Collateral.Asset:Asset.
+Registered template 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset.
+Registered template #collateral-app-main:Collateral.Pledge:PledgeRequest.
+Registered template 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Pledge:PledgeRequest.
+Registered template #collateral-app-main:Collateral.Pledge:WithdrawalRequest.
+Registered template 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Pledge:WithdrawalRequest.
+Registered template #collateral-app-main:Collateral.Agent:CollateralAgent.
+Registered template 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Agent:CollateralAgent.
+listening on http://127.0.0.1:8080 (templateId #collateral-app-main:Collateral.Asset:Asset)
+--- curl /api/assets
+[
+  {
+    "contractId": "00fa0acd79e9078d…",
+    "custodian": "Custodian",
+    "owner": "Owner",
+    "instrumentId": "JGB-5Y",
+    "amount": "50.0000000000",
+    "lock": null
+  },
+  {
+    "contractId": "0015a0ed18d251a5…",
+    "custodian": "Custodian",
+    "owner": "Owner",
+    "instrumentId": "JGB-10Y",
+    "amount": "100.0000000000",
+    "lock": null
+  },
+  {
+    "contractId": "00b60cd2835929b9…",
+    "custodian": "Custodian",
+    "owner": "Owner",
+    "instrumentId": "JGB-2Y",
+    "amount": "30.0000000000",
+    "lock": null
+  },
+  {
+    "contractId": "001127373268ce06…",
+    "custodian": "Custodian",
+    "owner": "Owner",
+    "instrumentId": "JGB-2Y",
+    "amount": "50.0000000000",
+    "lock": null
+  }
+]
+--- curl /
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>保有資産</title>
+<h1>保有資産（Owner）</h1>
+<table><tr><th>銘柄</th><th>数量</th><th>担保</th></tr>
+<tr><td>JGB-5Y</td><td>50.0000000000</td><td>-</td></tr>
+<tr><td>JGB-10Y</td><td>100.0000000000</td><td>-</td></tr>
+<tr><td>JGB-2Y</td><td>30.0000000000</td><td>-</td></tr>
+<tr><td>JGB-2Y</td><td>50.0000000000</td><td>-</td></tr>
+</table></html>
+# サーバを止めた
+[exit 0]

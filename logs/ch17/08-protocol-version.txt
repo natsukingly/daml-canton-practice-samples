@@ -1,0 +1,29 @@
+# cwd: book2-sample/ch17/collateral-app
+$ printf 'participant1.synchronizers.list_connected()\nparticipant1.synchronizers.list_connected().map(_.physicalSynchronizerId.protocolVersion)\nsequencer1.synchronizer_parameters.static.get().protocolVersion\nexit\n' | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ [36mres0[39m: [32mSeq[39m[[32mListConnectedSynchronizersResult[39m] = [33mList[39m(
+  [33mListConnectedSynchronizersResult[39m(
+    synchronizerAlias = [32mSynchronizer 'collateral'[39m,
+    physicalSynchronizerId = [32mlocal::1220c5b6a809...::38-0[39m,
+    healthy = [32mtrue[39m
+  )
+)
+
+@ [36mres1[39m: [32mSeq[39m[[32mProtocolVersion[39m] = [33mList[39m(
+  [32m38[39m
+)
+
+@ [36mres2[39m: [32mProtocolVersion[39m = [32m38[39m
+
+@ [34mBye![39m
+[exit 0]

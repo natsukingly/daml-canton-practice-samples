@@ -1,0 +1,36 @@
+# cwd: book2-sample/ch22/collateral-app
+$ docker exec -i b2run-pqs-pg psql -U pqs -d pqs -e < pqs/queries.sql
+select instrument, amount, pledge_id
+from (select payload->>'instrumentId' as instrument, (payload->>'amount')::numeric as amount,
+             payload->'lock'->>'pledgeId' as pledge_id
+      from active('collateral-app-main:Collateral.Asset:Asset')) a
+order by instrument, amount;
+ instrument |     amount     | pledge_id  
+------------+----------------+------------
+ JGB-10Y    | 100.0000000000 | 
+ JGB-2Y     |  30.0000000000 | 
+ JGB-2Y     |  50.0000000000 | 
+ JGB-5Y     |  50.0000000000 | PLEDGE-003
+(4 rows)
+
+select split_part(payload->>'owner', '::', 1) as owner,
+       sum((payload->>'amount')::numeric) as pledged_amount, count(*) as assets
+from active('collateral-app-main:Collateral.Asset:Asset')
+where jsonb_typeof(payload->'lock') = 'object'
+group by 1;
+ owner | pledged_amount | assets 
+-------+----------------+--------
+ Owner |  50.0000000000 |      1
+(1 row)
+
+select split_part(payload->>'pledgee', '::', 1) as pledgee, 'PledgeRequest' as kind, count(*)
+from active('collateral-app-main:Collateral.Pledge:PledgeRequest') group by 1
+union all
+select split_part(payload->>'pledgee', '::', 1), 'WithdrawalRequest', count(*)
+from active('collateral-app-main:Collateral.Pledge:WithdrawalRequest') group by 1;
+ pledgee |     kind      | count 
+---------+---------------+-------
+ Pledgee | PledgeRequest |     1
+(1 row)
+
+[exit 0]

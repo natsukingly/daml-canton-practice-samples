@@ -1,0 +1,134 @@
+# 変更: variants/ch08/agent-direct-approve を ch08/collateral-app に上書きした複製で実行
+# 差分:
+--- ch08/collateral-app/./test/daml/Test/AgentTest.daml	2026-12-12 15:09:29
++++ ./test/daml/Test/AgentTest.daml	2026-12-12 15:10:22
+@@ -55,6 +55,10 @@
+   submitMustFail s.agent do
+     exerciseCmd roleCid AgentApproveWithdrawal with requestCid = s.withdrawalCid
+ 
++  -- 委任状を通さず、代行者が担保権者の choice を直接行使する
++  submit (actAs s.agent <> readAs s.pledgee) do
++    exerciseCmd s.withdrawalCid ApproveWithdrawal
++
+   -- 担保権者の読み取り権限を併せて使うと行使できる
+   value <- submit (actAs s.agent <> readAs s.pledgee) do
+     exerciseCmd roleCid AgentValuate with assetCid = s.lockedCid; price = 0.98
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/AgentTest.daml
+Hidden:   no
+Range:    47:1-47:24
+Source:   Script: agentApprovesWithdrawal
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.AgentTest:59:3:
+  0: exercise of ApproveWithdrawal in Collateral.Pledge:WithdrawalRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d at DA.Internal.Template.Functions:277:18
+     failed due to a missing authorization from 'Pledgee-fa08de96'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.AgentTest:24:15)
+  #0:0
+  │   consumed by: #2:2
+  │   referenced by #2:1, #2:2
+  │   disclosed to (since): 'Custodian-49310e6c' (0),
+                            'Owner-03d242ca' (0)
+  │   divulged to (since): 'Pledgee-fa08de96' (2)
+  └─> 'Custodian-49310e6c' and 'Owner-03d242ca' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-49310e6c';
+                                                  owner = 'Owner-03d242ca';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.AgentTest:31:17)
+  #1:0
+  │   consumed by: #2:0
+  │   referenced by #2:0
+  │   disclosed to (since): 'Owner-03d242ca' (1),
+                            'Pledgee-fa08de96' (1)
+  └─> 'Pledgee-fa08de96' creates Collateral.Pledge:PledgeRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                         with
+                           pledgee = 'Pledgee-fa08de96';
+                           owner = 'Owner-03d242ca';
+                           pledgeId = "PLEDGE-001";
+                           instrumentId = "JGB-10Y";
+                           minAmount = 50.0000000000
+  
+  TX 2 1970-01-01T00:00:00Z (Test.AgentTest:38:16)
+  #2:0
+  │   disclosed to (since): 'Owner-03d242ca' (2),
+                            'Pledgee-fa08de96' (2)
+  └─> 'Owner-03d242ca' exercises AcceptPledge on #1:0 (Collateral.Pledge:PledgeRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                       with
+                         assetCid = #0:0
+      children:
+      #2:1
+      │   disclosed to (since): 'Owner-03d242ca' (2),
+                                'Pledgee-fa08de96' (2), 'Custodian-49310e6c' (2)
+      └─> 'Owner-03d242ca' fetches #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+      
+      #2:2
+      │   disclosed to (since): 'Owner-03d242ca' (2),
+                                'Pledgee-fa08de96' (2), 'Custodian-49310e6c' (2)
+      └─> 'Owner-03d242ca' and 'Pledgee-fa08de96' exercise Pledge on #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                                                  with
+                                                    pledgee = 'Pledgee-fa08de96';
+                                                    pledgeId = "PLEDGE-001"
+          children:
+          #2:3
+          │   disclosed to (since): 'Owner-03d242ca' (2),
+                                    'Pledgee-fa08de96' (2), 'Custodian-49310e6c' (2)
+          └─> 'Custodian-49310e6c',
+              'Owner-03d242ca' and 'Pledgee-fa08de96' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                      with
+                                                        custodian = 'Custodian-49310e6c';
+                                                        owner = 'Owner-03d242ca';
+                                                        instrumentId = "JGB-10Y";
+                                                        amount = 100.0000000000;
+                                                        lock =
+                                                          some (Collateral.Asset:PledgeLock@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d with
+                                                                  pledgee = 'Pledgee-fa08de96';
+                                                                  pledgeId = "PLEDGE-001")
+  
+  TX 3 1970-01-01T00:00:00Z (Test.AgentTest:40:20)
+  #3:0
+  │   disclosed to (since): 'Owner-03d242ca' (3),
+                            'Pledgee-fa08de96' (3)
+  └─> 'Owner-03d242ca' creates Collateral.Pledge:WithdrawalRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                       with
+                         owner = 'Owner-03d242ca';
+                         pledgee = 'Pledgee-fa08de96';
+                         assetCid = #2:3
+  
+  TX 4 1970-01-01T00:00:00Z (Test.AgentTest:49:23)
+  #4:0
+  │   disclosed to (since): 'Agent-b030232e' (4),
+                            'Pledgee-fa08de96' (4)
+  └─> 'Pledgee-fa08de96' creates Collateral.Agent:CollateralAgent@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                         with
+                           pledgee = 'Pledgee-fa08de96'; agent = 'Agent-b030232e'
+  
+  TX 5 1970-01-01T00:00:00Z
+     mustFailAt actAs: {'Agent-b030232e'} readAs:
+                                            {} (Test.AgentTest:53:20)
+  
+  TX 6 1970-01-01T00:00:00Z
+     mustFailAt actAs: {'Agent-b030232e'} readAs:
+                                            {} (Test.AgentTest:55:20)[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 7 passed
+Failed tests (passing tests omitted):
+daml/Test/AgentTest.daml: 1 test failed: agentApprovesWithdrawal
+[dpm test exit 1]
+[exit 1]

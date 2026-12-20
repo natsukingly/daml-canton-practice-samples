@@ -1,0 +1,114 @@
+module Test.PledgeTest where
+
+import Daml.Script
+import DA.Optional (isNone)
+import Collateral.Asset
+import Collateral.Pledge
+
+-- 担保権者の依頼に保有者が応じて担保に入れ、引き出しの依頼を担保権者が承認する
+pledgeAndWithdraw : Script ()
+pledgeAndWithdraw = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+      lock         = None
+
+  -- 1. 担保権者が依頼を出す（提案）
+  requestCid <- submit pledgee do
+    createCmd PledgeRequest with
+      pledgee
+      owner
+      pledgeId     = "PLEDGE-001"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+
+  -- 2. 保有者が資産を指定して応じる（承諾）
+  lockedCid <- submit owner do
+    exerciseCmd requestCid AcceptPledge with assetCid
+  Some locked <- queryContractId pledgee lockedCid
+  assertMsg "担保権者のロックが付いていること"
+    (locked.lock == Some PledgeLock with pledgee; pledgeId = "PLEDGE-001")
+
+  -- 3. 保有者が引き出しを依頼し、担保権者が承認する
+  withdrawalCid <- submit owner do
+    createCmd WithdrawalRequest with owner; pledgee; assetCid = lockedCid
+  releasedCid <- submit pledgee do
+    exerciseCmd withdrawalCid ApproveWithdrawal
+  released <- queryContractId owner releasedCid
+  assertMsg "引き出し後はロックが無いこと" (fmap (.lock) released == Some None)
+  gone <- queryContractId pledgee releasedCid
+  assertMsg "引き出し後は担保権者から見えないこと" (isNone gone)
+
+-- 担保権者が signatory に入ったことで、保有者だけでは担保を動かせなくなる
+pledgeeSignatureRequired : Script ()
+pledgeeSignatureRequired = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+      lock         = None
+
+  -- 保有者だけでは担保に入れられない（担保権者の権限が足りない）
+  submitMustFail owner do
+    exerciseCmd assetCid Pledge with pledgee; pledgeId = "PLEDGE-001"
+
+  requestCid <- submit pledgee do
+    createCmd PledgeRequest with
+      pledgee
+      owner
+      pledgeId     = "PLEDGE-001"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+  lockedCid <- submit owner do
+    exerciseCmd requestCid AcceptPledge with assetCid
+
+  -- 第6章ではできたアーカイブが、担保権者の同意なしではできない
+  submit (actAs custodian <> actAs owner) do
+    archiveCmd lockedCid
+
+  remaining <- query @Asset pledgee
+  assertMsg "担保が残っていること" (length remaining == 1)
+
+-- 依頼の条件に合わない資産では応じられない。断ることはできる
+rejectPledge : Script ()
+rejectPledge = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 30.0
+      lock         = None
+  requestCid <- submit pledgee do
+    createCmd PledgeRequest with
+      pledgee
+      owner
+      pledgeId     = "PLEDGE-002"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+
+  -- 数量が足りないので応じられない（choice の中の assertMsg で止まる）
+  submitMustFail owner do
+    exerciseCmd requestCid AcceptPledge with assetCid
+
+  submit owner do
+    exerciseCmd requestCid RejectPledge
+  requests <- query @PledgeRequest pledgee
+  assertMsg "依頼が消えていること" (null requests)

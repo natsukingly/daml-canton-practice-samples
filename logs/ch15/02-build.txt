@@ -1,0 +1,7 @@
+# cwd: book2-sample/ch15/collateral-app
+$ dpm build 2>&1 | grep -E "Created|error"; dpm damlc inspect-dar --json main/.daml/dist/collateral-app-main-0.0.1.dar | jq -r .main_package_id
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+[exit 0]

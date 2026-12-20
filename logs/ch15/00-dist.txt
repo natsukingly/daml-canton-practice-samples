@@ -1,0 +1,41 @@
+# HOME を一時ディレクトリ <dist-home> にして、本文 15.2 のコマンドを1行ずつそのまま流した
+$ mkdir -p ~/canton-book2/dist
+$ cd ~/canton-book2/dist
+$ curl -sSLO https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz
+$ shasum -a 256 OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz
+$ tar xzf OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz
+$ curl -sSLO https://github.com/digital-asset/canton/releases/download/v3.8.1/canton-open-source-3.8.1.tar.gz
+$ shasum -a 256 canton-open-source-3.8.1.tar.gz
+$ tar xzf canton-open-source-3.8.1.tar.gz
+48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14  OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz
+11a50e38e322a9a8302ff489716e0a96dc9308a07e9584e69217cd92a8e1ca89  canton-open-source-3.8.1.tar.gz
+[exit 0]
+# 取得と展開にかかった時間: 48 秒（計測は記録用のスクリプトによる）
+$ ls ~/canton-book2/dist; ls ~/canton-book2/dist/canton-open-source-3.8.1 ~/canton-book2/dist/canton-open-source-3.8.1/bin; ls -l ~/canton-book2/dist/canton-open-source-3.8.1.tar.gz | awk "{print \$5}"
+OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz
+canton-open-source-3.8.1
+canton-open-source-3.8.1.tar.gz
+jdk-21.0.13.1+2
+<dist-home>/canton-book2/dist/canton-open-source-3.8.1:
+LICENSE.txt
+README.md
+RELEASE-NOTES.md
+bin
+canton-json.lnav.json
+canton.lnav.json
+config
+daml
+dars
+examples
+json-api
+lib
+openapi
+protobuf
+scripts
+third-party-licenses.html
+
+<dist-home>/canton-book2/dist/canton-open-source-3.8.1/bin:
+canton
+canton.bat
+320430855
+[exit 0]

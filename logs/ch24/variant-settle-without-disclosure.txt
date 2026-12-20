@@ -1,0 +1,338 @@
+# 変更: variants/ch24/settle-without-disclosure を ch24/collateral-app に上書きした複製で実行
+# 差分:
+--- ch24/collateral-app/./test/daml/Test/DvpTest.daml	2026-12-12 18:02:59
++++ ./test/daml/Test/DvpTest.daml	2026-12-12 18:04:11
+@@ -90,7 +90,7 @@
+ dvpFlow = do
+   ps@DvpParties{..} <- allocateDvpParties "-d"
+   Prepared{..} <- prepareDvp ps
+-  (rb, rc) <- submit (actAs agent <> discloseMany disclosures) do
++  (rb, rc) <- submit agent do
+     exerciseCmd agreementCid Settle with
+       bondAllocation = toInterfaceContractId bondAlloc
+       cashAllocation = toInterfaceContractId cashAlloc
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh --test-pattern dvpFlow
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-token-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test --test-pattern dvpFlow
+File:    
+  <複製>/collateral-app/test/daml/Test/DvpTest.daml
+Hidden:   no
+Range:    90:1-90:8
+Source:   Script: dvpFlow
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.DvpTest:93:15:
+  Attempt to fetch or exercise a contract not visible to the reading parties.
+  Contract: 
+    #4:1 (Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+  actAs: 'Agent-d-c812a76d'
+  readAs:
+  Disclosed to: 'Custodian-d-d4d95138', 'Owner-d-4f1df03a'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises Allocation_ExecuteTransfer on #4:2 (Token.Holding:TokenAllocation@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+    with
+      extraArgs =
+        (Splice.Api.Token.MetadataV1:ExtraArgs@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+           context =
+             (Splice.Api.Token.MetadataV1:ChoiceContext@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                values = TextMap[]);
+           meta =
+             (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                values = TextMap[]))
+  Sub-transactions:
+     0
+     └─> 'Agent-d-c812a76d' exercises Settle on #3:1 (Token.Dvp:DvPAgreement@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+                            with
+                              bondAllocation = #4:2; cashAllocation = #5:2
+         children:
+         1
+         └─> 'Agent-d-c812a76d',
+             'Owner-d-4f1df03a' and 'Pledgee-d-1df42503' fetch #4:2 (Token.Holding:TokenAllocation@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+         
+         2
+         └─> 'Agent-d-c812a76d',
+             'Owner-d-4f1df03a' and 'Pledgee-d-1df42503' fetch #5:2 (Token.Holding:TokenAllocation@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+         
+         3
+         └─> 'Agent-d-c812a76d',
+             'Owner-d-4f1df03a' and 'Pledgee-d-1df42503' exercise Allocation_ExecuteTransfer on #4:2 (Token.Holding:TokenAllocation@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+                                                         with
+                                                           extraArgs =
+                                                             (Splice.Api.Token.MetadataV1:ExtraArgs@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                context =
+                                                                  (Splice.Api.Token.MetadataV1:ChoiceContext@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                     values = TextMap[]);
+                                                                meta =
+                                                                  (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                     values = TextMap[]))
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.TokenTest:29:3)
+  #0:0
+  │   consumed by: #4:0
+  │   referenced by #4:0
+  │   disclosed to (since): 'Custodian-d-d4d95138' (0),
+                            'Owner-d-4f1df03a' (0)
+  └─> 'Custodian-d-d4d95138' and 'Owner-d-4f1df03a' create Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                    with
+                                                      admin = 'Custodian-d-d4d95138';
+                                                      owner = 'Owner-d-4f1df03a';
+                                                      instrument = "JGB-10Y";
+                                                      amount = 100.0000000000;
+                                                      lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.TokenTest:29:3)
+  #1:0
+  │   consumed by: #5:0
+  │   referenced by #5:0
+  │   disclosed to (since): 'Bank-d-9b3970be' (1),
+                            'Pledgee-d-1df42503' (1)
+  └─> 'Bank-d-9b3970be' and 'Pledgee-d-1df42503' create Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                 with
+                                                   admin = 'Bank-d-9b3970be';
+                                                   owner = 'Pledgee-d-1df42503';
+                                                   instrument = "JPY";
+                                                   amount = 9850.0000000000;
+                                                   lock = none
+  
+  TX 2 1970-01-01T00:00:00Z (Test.DvpTest:40:15)
+  #2:0
+  │   consumed by: #3:0
+  │   referenced by #3:0
+  │   disclosed to (since): 'Owner-d-4f1df03a' (2),
+                            'Pledgee-d-1df42503' (2)
+  └─> 'Owner-d-4f1df03a' creates Token.Dvp:DvPProposal@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                         with
+                           seller = 'Owner-d-4f1df03a';
+                           buyer = 'Pledgee-d-1df42503';
+                           executor = 'Agent-d-c812a76d';
+                           tradeId = "DVP-001";
+                           bond =
+                             (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                admin = 'Custodian-d-d4d95138'; id = "JGB-10Y");
+                           bondAmount = 100.0000000000;
+                           cash =
+                             (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                admin = 'Bank-d-9b3970be'; id = "JPY");
+                           cashAmount = 9850.0000000000
+  
+  TX 3 1970-01-01T00:00:00Z (Test.DvpTest:45:19)
+  #3:0
+  │   disclosed to (since): 'Owner-d-4f1df03a' (3),
+                            'Pledgee-d-1df42503' (3)
+  └─> 'Pledgee-d-1df42503' exercises AcceptDvP on #2:0 (Token.Dvp:DvPProposal@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+      children:
+      #3:1
+      │   disclosed to (since): 'Owner-d-4f1df03a' (3),
+                                'Pledgee-d-1df42503' (3), 'Agent-d-c812a76d' (3)
+      └─> 'Owner-d-4f1df03a' and 'Pledgee-d-1df42503' create Token.Dvp:DvPAgreement@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                      with
+                                                        seller = 'Owner-d-4f1df03a';
+                                                        buyer = 'Pledgee-d-1df42503';
+                                                        executor = 'Agent-d-c812a76d';
+                                                        tradeId = "DVP-001";
+                                                        bond =
+                                                          (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                             admin = 'Custodian-d-d4d95138';
+                                                             id = "JGB-10Y");
+                                                        bondAmount = 100.0000000000;
+                                                        cash =
+                                                          (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                             admin = 'Bank-d-9b3970be'; id = "JPY");
+                                                        cashAmount = 9850.0000000000
+  
+  TX 4 1970-01-01T00:00:00Z (Test.DvpTest:60:16)
+  #4:0
+  │   disclosed to (since): 'Custodian-d-d4d95138' (4),
+                            'Owner-d-4f1df03a' (4)
+  └─> 'Owner-d-4f1df03a' exercises Allocate on #0:0 (Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+                         with
+                           spec =
+                             (Splice.Api.Token.AllocationV1:AllocationSpecification@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                settlement =
+                                  (Splice.Api.Token.AllocationV1:SettlementInfo@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                     executor = 'Agent-d-c812a76d';
+                                     settlementRef =
+                                       (Splice.Api.Token.AllocationV1:Reference@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                          id = "DVP-001"; cid = none);
+                                     requestedAt = 1970-01-01T00:00:00Z;
+                                     allocateBefore = 1970-01-01T01:00:00Z;
+                                     settleBefore = 1970-01-02T00:00:00Z;
+                                     meta =
+                                       (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                          values = TextMap[]));
+                                transferLegId = "bond";
+                                transferLeg =
+                                  (Splice.Api.Token.AllocationV1:TransferLeg@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                     sender = 'Owner-d-4f1df03a';
+                                     receiver = 'Pledgee-d-1df42503';
+                                     amount = 100.0000000000;
+                                     instrumentId =
+                                       (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                          admin = 'Custodian-d-d4d95138'; id = "JGB-10Y");
+                                     meta =
+                                       (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                          values = TextMap[])))
+      children:
+      #4:1
+      │   disclosed to (since): 'Custodian-d-d4d95138' (4),
+                                'Owner-d-4f1df03a' (4)
+      └─> 'Custodian-d-d4d95138' and 'Owner-d-4f1df03a' create Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                        with
+                                                          admin = 'Custodian-d-d4d95138';
+                                                          owner = 'Owner-d-4f1df03a';
+                                                          instrument = "JGB-10Y";
+                                                          amount = 100.0000000000;
+                                                          lock =
+                                                            some (Splice.Api.Token.HoldingV1:Lock@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                                    holders =
+                                                                      ['Custodian-d-d4d95138'];
+                                                                    expiresAt =
+                                                                      some 1970-01-02T00:00:00Z;
+                                                                    expiresAfter = none;
+                                                                    context = some "DVP-001")
+      
+      #4:2
+      │   disclosed to (since): 'Custodian-d-d4d95138' (4),
+                                'Owner-d-4f1df03a' (4), 'Agent-d-c812a76d' (4),
+                                'Pledgee-d-1df42503' (4)
+      └─> 'Custodian-d-d4d95138' and 'Owner-d-4f1df03a' create Token.Holding:TokenAllocation@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                        with
+                                                          admin = 'Custodian-d-d4d95138';
+                                                          spec =
+                                                            (Splice.Api.Token.AllocationV1:AllocationSpecification@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                               settlement =
+                                                                 (Splice.Api.Token.AllocationV1:SettlementInfo@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                                    executor = 'Agent-d-c812a76d';
+                                                                    settlementRef =
+                                                                      (Splice.Api.Token.AllocationV1:Reference@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                                         id = "DVP-001";
+                                                                         cid = none);
+                                                                    requestedAt =
+                                                                      1970-01-01T00:00:00Z;
+                                                                    allocateBefore =
+                                                                      1970-01-01T01:00:00Z;
+                                                                    settleBefore =
+                                                                      1970-01-02T00:00:00Z;
+                                                                    meta =
+                                                                      (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                         values = TextMap[]));
+                                                               transferLegId = "bond";
+                                                               transferLeg =
+                                                                 (Splice.Api.Token.AllocationV1:TransferLeg@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                                    sender = 'Owner-d-4f1df03a';
+                                                                    receiver = 'Pledgee-d-1df42503';
+                                                                    amount = 100.0000000000;
+                                                                    instrumentId =
+                                                                      (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                                         admin =
+                                                                           'Custodian-d-d4d95138';
+                                                                         id = "JGB-10Y");
+                                                                    meta =
+                                                                      (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                         values = TextMap[])));
+                                                          lockedCid = #4:1
+  
+  TX 5 1970-01-01T00:00:00Z (Test.DvpTest:62:16)
+  #5:0
+  │   disclosed to (since): 'Bank-d-9b3970be' (5),
+                            'Pledgee-d-1df42503' (5)
+  └─> 'Pledgee-d-1df42503' exercises Allocate on #1:0 (Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d)
+                           with
+                             spec =
+                               (Splice.Api.Token.AllocationV1:AllocationSpecification@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                  settlement =
+                                    (Splice.Api.Token.AllocationV1:SettlementInfo@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                       executor = 'Agent-d-c812a76d';
+                                       settlementRef =
+                                         (Splice.Api.Token.AllocationV1:Reference@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                            id = "DVP-001"; cid = none);
+                                       requestedAt = 1970-01-01T00:00:00Z;
+                                       allocateBefore = 1970-01-01T01:00:00Z;
+                                       settleBefore = 1970-01-02T00:00:00Z;
+                                       meta =
+                                         (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                            values = TextMap[]));
+                                  transferLegId = "cash";
+                                  transferLeg =
+                                    (Splice.Api.Token.AllocationV1:TransferLeg@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                       sender = 'Pledgee-d-1df42503';
+                                       receiver = 'Owner-d-4f1df03a';
+                                       amount = 9850.0000000000;
+                                       instrumentId =
+                                         (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                            admin = 'Bank-d-9b3970be'; id = "JPY");
+                                       meta =
+                                         (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                            values = TextMap[])))
+      children:
+      #5:1
+      │   disclosed to (since): 'Bank-d-9b3970be' (5),
+                                'Pledgee-d-1df42503' (5)
+      └─> 'Bank-d-9b3970be' and 'Pledgee-d-1df42503' create Token.Holding:TokenHolding@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                     with
+                                                       admin = 'Bank-d-9b3970be';
+                                                       owner = 'Pledgee-d-1df42503';
+                                                       instrument = "JPY";
+                                                       amount = 9850.0000000000;
+                                                       lock =
+                                                         some (Splice.Api.Token.HoldingV1:Lock@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                                 holders = ['Bank-d-9b3970be'];
+                                                                 expiresAt =
+                                                                   some 1970-01-02T00:00:00Z;
+                                                                 expiresAfter = none;
+                                                                 context = some "DVP-001")
+      
+      #5:2
+      │   disclosed to (since): 'Bank-d-9b3970be' (5),
+                                'Pledgee-d-1df42503' (5), 'Agent-d-c812a76d' (5),
+                                'Owner-d-4f1df03a' (5)
+      └─> 'Bank-d-9b3970be' and 'Pledgee-d-1df42503' create Token.Holding:TokenAllocation@e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d
+                                                     with
+                                                       admin = 'Bank-d-9b3970be';
+                                                       spec =
+                                                         (Splice.Api.Token.AllocationV1:AllocationSpecification@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                            settlement =
+                                                              (Splice.Api.Token.AllocationV1:SettlementInfo@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                                 executor = 'Agent-d-c812a76d';
+                                                                 settlementRef =
+                                                                   (Splice.Api.Token.AllocationV1:Reference@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                                      id = "DVP-001"; cid = none);
+                                                                 requestedAt = 1970-01-01T00:00:00Z;
+                                                                 allocateBefore =
+                                                                   1970-01-01T01:00:00Z;
+                                                                 settleBefore =
+                                                                   1970-01-02T00:00:00Z;
+                                                                 meta =
+                                                                   (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                      values = TextMap[]));
+                                                            transferLegId = "cash";
+                                                            transferLeg =
+                                                              (Splice.Api.Token.AllocationV1:TransferLeg@93c942ae2b4c2ba674fb152fe38473c507bda4e82b4e4c5da55a552a9d8cce1d with
+                                                                 sender = 'Pledgee-d-1df42503';
+                                                                 receiver = 'Owner-d-4f1df03a';
+                                                                 amount = 9850.0000000000;
+                                                                 instrumentId =
+                                                                   (Splice.Api.Token.HoldingV1:InstrumentId@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                                      admin = 'Bank-d-9b3970be';
+                                                                      id = "JPY");
+                                                                 meta =
+                                                                   (Splice.Api.Token.MetadataV1:Metadata@4ded6b668cb3b64f7a88a30874cd41c75829f5e064b3fbbadf41ec7e8363354f with
+                                                                      values = TextMap[])));
+                                                       lockedCid = #5:1[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 0 passed
+Failed tests (passing tests omitted):
+daml/Test/DvpTest.daml: 1 test failed: dvpFlow
+[dpm test exit 1]
+[exit 1]

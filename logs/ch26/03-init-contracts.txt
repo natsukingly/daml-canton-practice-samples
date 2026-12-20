@@ -1,0 +1,12 @@
+# cwd: book2-sample/ch26/collateral-app
+$ node/make-script-config.sh
+cd test && dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name NodeInit:initializeOnNodes --participant-config ../node/participants.json --input-file ../node/parties.json 2>&1 | grep -v CoordinatedShutdown; echo "[dpm script exit ${PIPESTATUS[0]}]"; cd ..
+api/counts.sh
+[dpm script exit 0]
+participant1 ledger-end=40
+   2   Collateral.Asset:Asset
+   1   Collateral.Pledge:PledgeRequest
+participant2 ledger-end=35
+   1   Collateral.Agent:CollateralAgent
+   1   Collateral.Pledge:PledgeRequest
+[exit 0]

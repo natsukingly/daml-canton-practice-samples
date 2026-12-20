@@ -1,0 +1,21 @@
+# cwd: book2-sample/ch25/collateral-app
+$ ../../tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.2.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 28 passed
+daml/Init.daml: 1 test passed
+daml/Test/AgentTest.daml: 2 tests passed
+daml/Test/AssetTest.daml: 2 tests passed
+daml/Test/DisclosureTest.daml: 2 tests passed
+daml/Test/DvpTest.daml: 4 tests passed
+daml/Test/FailureTest.daml: 6 tests passed
+daml/Test/Fixtures.daml: 1 test passed
+daml/Test/KeysTest.daml: 2 tests passed
+daml/Test/PledgeTest.daml: 5 tests passed
+daml/Test/TokenTest.daml: 3 tests passed
+[dpm test exit 0]
+[exit 0]

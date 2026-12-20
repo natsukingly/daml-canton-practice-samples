@@ -1,0 +1,92 @@
+module Init where
+
+import Daml.Script
+import Collateral.Asset
+import Collateral.Pledge
+import Collateral.Agent
+
+-- 初期投入する保有資産1件分
+data Holding = Holding
+  with
+    instrumentId : Text
+    amount       : Decimal
+  deriving (Eq, Show)
+
+-- 初期投入の入力（--input-file で JSON から渡せる）
+data InitInput = InitInput
+  with
+    holdings : [Holding]
+  deriving (Eq, Show)
+
+-- 初期投入の結果（--output-file で JSON に書き出せる）
+data InitResult = InitResult
+  with
+    custodian  : Party
+    owner      : Party
+    pledgee    : Party
+    agent      : Party
+    assets     : [ContractId Asset]
+    requestCid : ContractId PledgeRequest
+    agentRole  : ContractId CollateralAgent
+  deriving (Eq, Show)
+
+-- 既定の入力で初期投入する
+initialize : Script InitResult
+initialize = initializeWith InitInput with
+  holdings =
+    [ Holding with instrumentId = "JGB-10Y"; amount = 100.0
+    , Holding with instrumentId = "JGB-5Y";  amount = 50.0
+    ]
+
+-- 4者とユーザーを作り、保有資産・担保の依頼・委任状を台帳に載せる
+initializeWith : InitInput -> Script InitResult
+initializeWith input = do
+  custodian <- allocatePartyByHint (PartyIdHint "Custodian")
+  owner     <- allocatePartyByHint (PartyIdHint "Owner")
+  pledgee   <- allocatePartyByHint (PartyIdHint "Pledgee")
+  agent     <- allocatePartyByHint (PartyIdHint "Agent")
+
+  -- アプリから接続するときのユーザー（party と同じ名前で、その party として提出できる）
+  forA_ [("custodian", custodian), ("owner", owner), ("pledgee", pledgee), ("agent", agent)] \(name, party) -> do
+    userId <- validateUserId name
+    createUser (User userId (Some party)) [CanActAs party]
+
+  assets <- forA input.holdings \h ->
+    submit (actAs custodian <> actAs owner) do
+      createCmd Asset with
+        custodian
+        owner
+        instrumentId = h.instrumentId
+        amount       = h.amount
+        lock         = None
+
+  requestCid <- submit pledgee do
+    createCmd PledgeRequest with
+      pledgee
+      owner
+      pledgeId     = "PLEDGE-001"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+
+  agentRole <- submit pledgee do
+    createCmd CollateralAgent with pledgee; agent
+
+  pure InitResult with ..
+
+-- 初期投入の結果（--output-file の JSON）を --input-file で受け取り、各 party から見える件数を返す
+data Summary = Summary
+  with
+    ownerAssets      : Int
+    pledgeeRequests  : Int
+    agentRoles       : Int
+  deriving (Eq, Show)
+
+summarize : InitResult -> Script Summary
+summarize r = do
+  assets   <- query @Asset r.owner
+  requests <- query @PledgeRequest r.pledgee
+  roles    <- query @CollateralAgent r.agent
+  pure Summary with
+    ownerAssets     = length assets
+    pledgeeRequests = length requests
+    agentRoles      = length roles

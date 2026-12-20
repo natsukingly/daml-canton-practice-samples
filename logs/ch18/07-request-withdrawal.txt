@@ -1,0 +1,10 @@
+# cwd: book2-sample/ch18/collateral-app
+$ source api/env.sh; LOCKED=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".lock != null"); echo "LOCKED=${LOCKED:0:20}…"; api/request-withdrawal.sh $LOCKED; echo "--- 担保権者（p2）から見た依頼"; api/acs.sh $P2 $PLEDGEE
+LOCKED=006af63b2d81b7815188…
+CreatedEvent Collateral.Pledge:WithdrawalRequest 00897ed1172120310c14… 
+--- 担保権者（p2）から見た依頼
+ledger-end: 40
+Collateral.Agent:CollateralAgent 00fc8584461b944d75aa… {}
+Collateral.Asset:Asset 006af63b2d81b7815188… {"instrumentId":"JGB-10Y","amount":"100.0000000000","lock":{"pledgee":"Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce","pledgeId":"PLEDGE-001"}}
+Collateral.Pledge:WithdrawalRequest 00897ed1172120310c14… {"assetCid":"006af63b2d81b7815188000cc25dc78a64334d57d876c8ad26eec1a6354ce72e3dca1212204b53fee5ea3402f71e1d992f83c9153f70f637aecbe8be6edcc0ec7f906bf4e9"}
+[exit 0]

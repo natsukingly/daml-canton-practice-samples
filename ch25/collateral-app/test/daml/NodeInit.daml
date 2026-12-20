@@ -1,0 +1,51 @@
+module NodeInit where
+
+import Daml.Script
+import Init (Holding(..), InitInput(..))
+import Collateral.Asset
+import Collateral.Pledge
+import Collateral.Agent
+
+-- Console で割り当てた4者（第17章）。--input-file の JSON で受け取る
+data NodeParties = NodeParties
+  with
+    custodian : Party
+    owner     : Party
+    pledgee   : Party
+    agent     : Party
+  deriving (Eq, Show)
+
+data NodeInitResult = NodeInitResult
+  with
+    assets     : [ContractId Asset]
+    requestCid : ContractId PledgeRequest
+    agentRole  : ContractId CollateralAgent
+  deriving (Eq, Show)
+
+-- 2台の participant に分かれた4者で、保有資産・担保の依頼・委任状を台帳に載せる。
+-- どの participant に送るかは --participant-config の party_participants で決まる
+initializeOnNodes : NodeParties -> Script NodeInitResult
+initializeOnNodes NodeParties{..} = do
+  let input = InitInput with
+        holdings =
+          [ Holding with instrumentId = "JGB-10Y"; amount = 100.0
+          , Holding with instrumentId = "JGB-5Y";  amount = 50.0
+          ]
+  assets <- forA input.holdings \h ->
+    submit (actAs custodian <> actAs owner) do
+      createCmd Asset with
+        custodian
+        owner
+        instrumentId = h.instrumentId
+        amount       = h.amount
+        lock         = None
+  requestCid <- submit pledgee do
+    createCmd PledgeRequest with
+      pledgee
+      owner
+      pledgeId     = "PLEDGE-001"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+  agentRole <- submit pledgee do
+    createCmd CollateralAgent with pledgee; agent
+  pure NodeInitResult with ..

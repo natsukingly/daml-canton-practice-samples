@@ -1,0 +1,13 @@
+# cwd: book2-sample/ch15/collateral-app
+$ lsof -nP -iTCP -sTCP:LISTEN | awk "NR==1 || /java/" | awk "{print \$1, \$9}" | sort -t: -k2 -n | uniq
+COMMAND NAME
+java 127.0.0.1:5001
+java 127.0.0.1:5002
+java 127.0.0.1:5011
+java 127.0.0.1:5012
+java 127.0.0.1:5013
+java 127.0.0.1:5021
+java 127.0.0.1:5022
+java 127.0.0.1:5023
+java 127.0.0.1:5202
+[exit 0]

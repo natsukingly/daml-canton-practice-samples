@@ -1,0 +1,76 @@
+module Test.AgentTest where
+
+import Daml.Script
+import Collateral.Asset
+import Collateral.Pledge
+import Collateral.Agent
+
+-- 担保に入った資産と、引き出しの依頼までを用意する
+data Scenario = Scenario
+  with
+    custodian     : Party
+    owner         : Party
+    pledgee       : Party
+    agent         : Party
+    lockedCid     : ContractId Asset
+    withdrawalCid : ContractId WithdrawalRequest
+
+prepare : Script Scenario
+prepare = do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+  agent     <- allocateParty "Agent"
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+      lock         = None
+  requestCid <- submit pledgee do
+    createCmd PledgeRequest with
+      pledgee
+      owner
+      pledgeId     = "PLEDGE-001"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+  lockedCid <- submit owner do
+    exerciseCmd requestCid AcceptPledge with assetCid
+  withdrawalCid <- submit owner do
+    createCmd WithdrawalRequest with owner; pledgee; assetCid = lockedCid
+  pure Scenario with ..
+
+-- 代行者は委任状で権限を得るが、依頼と担保は見えないので、そのままでは行使できない。
+-- 担保権者の読み取り権限（readAs）を併せて持つと行使できる
+agentApprovesWithdrawal : Script ()
+agentApprovesWithdrawal = script do
+  s <- prepare
+  roleCid <- submit s.pledgee do
+    createCmd CollateralAgent with pledgee = s.pledgee; agent = s.agent
+
+  -- 代行者だけでは依頼が見えない
+  submitMustFail s.agent do
+    exerciseCmd roleCid AgentValuate with assetCid = s.lockedCid; price = 0.98
+  submit s.agent do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = s.withdrawalCid
+
+  -- 担保権者の読み取り権限を併せて使うと行使できる
+  value <- submit (actAs s.agent <> readAs s.pledgee) do
+    exerciseCmd roleCid AgentValuate with assetCid = s.lockedCid; price = 0.98
+  assertMsg "評価額が98であること" (value == 98.0)
+  releasedCid <- submit (actAs s.agent <> readAs s.pledgee) do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = s.withdrawalCid
+  released <- queryContractId s.owner releasedCid
+  assertMsg "引き出し後はロックが無いこと" (fmap (.lock) released == Some None)
+
+-- 委任状をアーカイブすると、代行者は行使できなくなる
+revokeAgent : Script ()
+revokeAgent = script do
+  s <- prepare
+  roleCid <- submit s.pledgee do
+    createCmd CollateralAgent with pledgee = s.pledgee; agent = s.agent
+  submit s.pledgee do
+    archiveCmd roleCid
+  submitMustFail (actAs s.agent <> readAs s.pledgee) do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = s.withdrawalCid

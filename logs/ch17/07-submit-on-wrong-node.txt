@@ -1,0 +1,7 @@
+# cwd: book2-sample/ch17/collateral-app
+$ eval "$(node/parties.sh)"
+jq -n --arg p "$PLEDGEE" --arg a "$AGENT" "{commands:{commands:[{CreateCommand:{templateId:\"#collateral-app-main:Collateral.Agent:CollateralAgent\",createArguments:{pledgee:\$p,agent:\$a}}}],commandId:\"wrong-node-1\",userId:\"pledgee\",actAs:[\$p]}}" \
+| curl -s -w "\nHTTP %{http_code}\n" -X POST localhost:5013/v2/commands/submit-and-wait-for-transaction -H "Content-Type: application/json" -d @-
+{"code":"NO_SYNCHRONIZER_ON_WHICH_ALL_SUBMITTERS_CAN_SUBMIT","cause":"This participant cannot submit as the given submitter on any connected synchronizer","correlationId":null,"traceId":"07eb487500b4901351a522b5e0690514","context":{"participant":"participant1","unknownSubmitter":"Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce","category":"11","tid":"07eb487500b4901351a522b5e0690514","definite_answer":"false"},"resources":[],"errorCategory":11,"grpcCodeValue":5,"retryInfo":null,"definiteAnswer":null}
+HTTP 404
+[exit 0]

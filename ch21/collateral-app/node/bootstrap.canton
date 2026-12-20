@@ -1,0 +1,6 @@
+// daemon モードの起動時に1回流すスクリプト：synchronizer を作り、2台の participant をつなぐ
+bootstrap.synchronizer_local()
+participant1.synchronizers.connect_local(sequencer1, alias = "collateral")
+participant2.synchronizers.connect_local(sequencer1, alias = "collateral")
+participant1.health.ping(participant2)
+println("BOOTSTRAP-DONE")

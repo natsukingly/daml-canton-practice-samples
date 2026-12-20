@@ -1,0 +1,39 @@
+# 2026-12-13。cwd: <scratchpad>/c21/collateral-app（ch21 の検証と同じ台帳。第21章の操作の後、participant1 には JGB-10Y の担保中の資産が1件、PLEDGE-001 の依頼が1件ある）
+# PostgreSQL は Docker を使わず、Homebrew の PostgreSQL 14.18 を 127.0.0.1:55432（利用者 pqs）で動かした。PQS は pqs/run-pqs.sh（第22章と同じ）で起動した
+$ pqs/run-pqs.sh   # 別の端末。取り込んだ offset の行と開始の行だけ抜き出す
+15:02:50.916 I [zio-fiber-1699203353] com.digitalasset.pqs.pipeline.pipeline.Impl:88 Starting from Genesis  trace_id=00000000000000000000000000000000 application=pqs
+15:02:51.036 I [zio-fiber-1997825079] com.digitalasset.zio.daml.ledgerapi.UpdateService:111 Received update responses at offsets: 13  application=pqs
+15:02:51.043 I [zio-fiber-1997825079] com.digitalasset.zio.daml.ledgerapi.UpdateService:111 Received update responses at offsets: 16, 35, 38, 41, 43, 45, 48, 51, 56, 58  application=pqs
+$ psql -h localhost -p 55432 -U pqs -d pqs -e < pqs/queries-by-party.sql
+select split_part(payload->>'owner', '::', 1) as owner_name,
+       split_part(payload->>'custodian', '::', 1) as custodian_name,
+       payload->>'instrumentId' as instrument,
+       sum((payload->>'amount')::numeric) as pledged_amount, count(*) as assets,
+       payload->>'owner' as owner
+from active('collateral-app-main:Collateral.Asset:Asset')
+where jsonb_typeof(payload->'lock') = 'object'
+group by payload->>'owner', payload->>'custodian', payload->>'instrumentId'
+order by owner_name, instrument;
+ owner_name | custodian_name | instrument | pledged_amount | assets |                                    owner                                    
+------------+----------------+------------+----------------+--------+-----------------------------------------------------------------------------
+ Owner      | Custodian      | JGB-10Y    | 100.0000000000 |      1 | Owner::12209b6c32c16ee8e486894620aee649b29049221cc449da6c4963efadc68085986f
+(1 row)
+
+select split_part(pledgee, '::', 1) as pledgee_name, kind, count(*), pledgee
+from (select payload->>'pledgee' as pledgee, 'PledgeRequest' as kind
+      from active('collateral-app-main:Collateral.Pledge:PledgeRequest')
+      union all
+      select payload->>'pledgee', 'WithdrawalRequest'
+      from active('collateral-app-main:Collateral.Pledge:WithdrawalRequest')) r
+group by pledgee, kind
+order by pledgee_name, kind;
+ pledgee_name |     kind      | count |                                    pledgee                                    
+--------------+---------------+-------+-------------------------------------------------------------------------------
+ Pledgee      | PledgeRequest |     1 | Pledgee::12209171a6cff0d75550fb55eebc3a9ab2df519ab486a1c7f4984435412d4c14ae68
+(1 row)
+
+$ （PQS の端末で Ctrl+C。記録では java のプロセスに SIGINT を送った）
+[diagnostics] Diagnostics server shutting down now...
+[diagnostics] Shutting down Micrometer to OpenMetrics bridge
+[diagnostics] Shutting down thread dumps collector
+# 停止まで 1 秒

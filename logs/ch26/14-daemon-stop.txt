@@ -1,0 +1,3 @@
+$ kill <canton daemon の pid>
+# 停止まで 2 秒
+# 停止した

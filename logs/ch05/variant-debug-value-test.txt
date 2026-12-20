@@ -1,0 +1,24 @@
+# 変更: variants/ch05/debug-value を ch05/collateral-app に上書きした複製で実行
+# 差分:
+--- ch05/collateral-app/./test/daml/Test/AssetTest.daml	2026-12-12 15:02:15
++++ ./test/daml/Test/AssetTest.daml	2026-12-12 15:02:34
+@@ -45,6 +45,7 @@
+   -- 評価（nonconsuming）：同じ資産がそのまま残る
+   value <- submit owner do
+     exerciseCmd assetCid Valuate with price = 0.98
++  debug value
+   assertMsg "評価額が98であること" (value == 98.0)
+   stillActive <- queryContractId owner assetCid
+   assertMsg "評価のあとも元の資産が残っていること" (isSome stillActive)
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 2 passed
+daml/Test/AssetTest.daml: 2 tests passed
+[dpm test exit 0]
+[exit 0]

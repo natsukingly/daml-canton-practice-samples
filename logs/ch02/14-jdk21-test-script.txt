@@ -1,0 +1,17 @@
+# cwd: book2-sample/ch14/collateral-app
+$ java -version 2>&1 | head -1; echo "JAVA_HOME=${JAVA_HOME/#$HOME/~}"; dpm build 2>&1 | grep Created; cd test && dpm test 2>&1 | grep -E "Test Summary|failed|passed"; echo "[dpm test exit ${PIPESTATUS[0]}]"; dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --ide-ledger --script-name Test.Fixtures:allocateParties 2>&1 | grep -v CoordinatedShutdown; echo "[dpm script exit ${PIPESTATUS[0]}]"
+openjdk version "21.0.13.1" 2026-11-17 LTS
+JAVA_HOME=<book2-env>/dist/jdk-21.0.13.1+2/Contents/Home
+Test Summary (collateral-app-test): 21 passed
+daml/Init.daml: 1 test passed
+daml/Test/AgentTest.daml: 2 tests passed
+daml/Test/AssetTest.daml: 2 tests passed
+daml/Test/DisclosureTest.daml: 2 tests passed
+daml/Test/FailureTest.daml: 6 tests passed
+daml/Test/Fixtures.daml: 1 test passed
+daml/Test/KeysTest.daml: 2 tests passed
+daml/Test/PledgeTest.daml: 5 tests passed
+[dpm test exit 0]
+Test.Fixtures:allocateParties SUCCESS
+[dpm script exit 0]
+[exit 0]

@@ -1,0 +1,51 @@
+# cwd: book2-sample/ch15/collateral-app
+$ canton run node/startup.canton -c node/canton.conf --log-file-name=log/canton-run.log
+connected(p1): List(ListConnectedSynchronizersResult(Synchronizer 'collateral',local::1220b1b51a09...::38-0,true))
+ping p1 -> p2: 4642 milliseconds
+sequencer1: Sequencer id: sequencer1::1220349c123eea12da7ab098b25cfb9ce28d35da407ba84a00b32d93be9ec1f03440
+Synchronizer id: local::1220b1b51a09d1598612581e677a5182a6da4f5a5defa131ea98a50acf5bf4708876::38-0
+Uptime: 14.9301s
+Ports: 
+	public: 5001
+	admin: 5002
+Connected participants: 
+	PAR::participant1::122069560304...
+	PAR::participant2::12203a44ee27...
+Connected mediators: 
+	MED::mediator1::122088dbe27f...
+Sequencer: SequencerHealthStatus(active = true)
+details-extra: None
+Components: 
+	memory_storage : Ok()
+	sequencer : Ok()
+	sequencer : Ok()
+Accepts admin changes: true
+Version: 3.8.1
+Protocol version: 38
+participant2: Participant id: PAR::participant2::12203a44ee2722a96e12f7bed18a8b64f721c31d694a9f6f319df0399750e1fb5cec
+Uptime: 17.847348s
+Ports: 
+	ledger: 5021
+	admin: 5022
+	json: 5023
+Connected synchronizers: 
+	local::1220b1b51a09...::38-0
+Unhealthy synchronizers: None
+Active: true
+Components: 
+	memory_storage : Ok()
+	acs-commitment-processor-manager : Ok()
+	ledger api indexer : Ok()
+	Synchronizers:
+		local::1220b1b51a09...::38-0
+			connected-synchronizer : Ok()
+			sync-ephemeral-state : Ok()
+			sequencer-client : Ok()
+			acs-commitment-processor : Ok()
+			sequencer-connection-pool : Ok()
+			sequencer-subscription-pool : Ok()
+			internal-sequencer-connection-sequencer1-0 : Ok()
+			subscription-sequencer-connection-sequencer1-0 : Ok()
+Version: 3.8.1
+Supported protocol version(s): 36, 37, 38
+[exit 0]

@@ -1,0 +1,51 @@
+# cwd: book2-sample/ch12/collateral-app/test
+$ dpm test --show-coverage
+Running tests (collateral-app-test) ...
+Modules internal to this package:
+- Internal templates
+  0 defined
+  0 (100.0%) created
+  internal templates never created: 0
+- Internal template choices
+  0 defined
+  0 (100.0%) exercised
+  internal template choices never exercised: 0
+- Internal interface implementations
+  0 defined
+    0 internal interfaces
+    0 external interfaces
+- Internal interface choices
+  0 defined
+  0 (100.0%) exercised
+  internal interface choices never exercised: 0
+Modules external to this package:
+- External templates
+  0 defined
+  0 (100.0%) created in any tests
+  0 (100.0%) created in internal tests
+  0 (100.0%) created in external tests
+  external templates never created: 0
+- External template choices
+  0 defined
+  0 (100.0%) exercised in any tests
+  0 (100.0%) exercised in internal tests
+  0 (100.0%) exercised in external tests
+  external template choices never exercised: 0
+- External interface implementations
+  0 defined
+- External interface choices
+  0 defined
+  0 (100.0%) exercised in any tests
+  0 (100.0%) exercised in internal tests
+  0 (100.0%) exercised in external tests
+  external interface choices never exercised: 0
+
+Test Summary (collateral-app-test): 18 passed
+daml/Test/AgentTest.daml: 2 tests passed
+daml/Test/AssetTest.daml: 2 tests passed
+daml/Test/DisclosureTest.daml: 2 tests passed
+daml/Test/FailureTest.daml: 6 tests passed
+daml/Test/Fixtures.daml: 1 test passed
+daml/Test/KeysTest.daml: 2 tests passed
+daml/Test/PledgeTest.daml: 3 tests passed
+[exit 0]

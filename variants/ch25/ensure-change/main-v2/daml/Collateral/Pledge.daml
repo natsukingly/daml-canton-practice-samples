@@ -1,0 +1,58 @@
+module Collateral.Pledge where
+
+import Collateral.Asset
+
+-- 担保権者（pledgee）が保有者（owner）に、担保の差し入れを求める依頼
+template PledgeRequest
+  with
+    pledgee      : Party    -- 担保権者（依頼する側）
+    owner        : Party    -- 保有者（応じる側）
+    pledgeId     : Text     -- 担保の番号
+    instrumentId : Text     -- 求める銘柄
+    minAmount    : Decimal  -- 求める最低数量
+    deadline     : Optional Time  -- v2 で追加：差し入れの期限（v1 のコントラクトでは None になる）
+  where
+    signatory pledgee
+    observer owner
+    ensure minAmount >= 1.0
+
+    -- 保有者が資産を指定して応じる。担保権者の権限（signatory）と
+    -- 保有者の権限（controller）がここで合わさり、Pledge を行使できる
+    choice AcceptPledge : ContractId Asset
+      with
+        assetCid : ContractId Asset
+      controller owner
+      do
+        asset <- fetch assetCid
+        assertMsg "自分の資産ではない" (asset.owner == owner)
+        assertMsg "依頼された銘柄と違う" (asset.instrumentId == instrumentId)
+        assertMsg "数量が足りない" (asset.amount >= minAmount)
+        -- v2 で追加：期限があれば過ぎていないかを確かめる
+        now <- getTime
+        assertMsg "差し入れの期限を過ぎている" (optional True (now <=) deadline)
+        exercise assetCid Pledge with pledgee; pledgeId
+
+    -- 保有者が断る
+    choice RejectPledge : ()
+      controller owner
+      do pure ()
+
+-- 保有者が担保権者に、担保から外す（引き出す）ことを求める依頼
+template WithdrawalRequest
+  with
+    owner    : Party            -- 保有者（依頼する側）
+    pledgee  : Party            -- 担保権者（承認する側）
+    assetCid : ContractId Asset -- 担保に入っている資産
+  where
+    signatory owner
+    observer pledgee
+
+    -- 担保権者が承認すると、担保から外れた資産が返る
+    choice ApproveWithdrawal : ContractId Asset
+      controller pledgee
+      do exercise assetCid Release with pledgee
+
+    -- 担保権者が断る
+    choice RejectWithdrawal : ()
+      controller pledgee
+      do pure ()

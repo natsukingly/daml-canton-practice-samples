@@ -1,0 +1,15 @@
+# cwd: book2-sample/ch12/collateral-app/test
+$ for s in missingAuthorization notController notVisible alreadyArchived preconditionViolated assertionInChoice; do dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --ide-ledger --script-name Test.FailureTest:$s 2>&1 | grep -v CoordinatedShutdown; done
+[DA.Internal.Prelude:557]: Authorization failure: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-9b3970be,Pledgee-4f1df03a, but only Owner-9b3970be were given
+Test.FailureTest:missingAuthorization SUCCESS
+[DA.Internal.Prelude:557]: Authorization failure: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-9b3970be, but only Custodian-d4d95138 were given
+Test.FailureTest:notController SUCCESS
+[DA.Internal.Prelude:557]: Could not find contract with ID(s) 005897c934ba2e6b12d9f778a6eeee487556eb91c75d352a71358846142e34d356fbb7f3f088003c5b57b34da88e74d585195914a95105be46767b814ef356ede8. Additional debugging info: NotVisible {additionalInfoCid = AnyContractId 005897c934ba2e6b12d9f778a6eeee487556eb91c75d352a71358846142e34d356fbb7f3f088003c5b57b34da88e74d585195914a95105be46767b814ef356ede8, actAs = ['Agent-1df42503'], readAs = [], observers = ['Owner-9b3970be','Pledgee-4f1df03a','Custodian-d4d95138']}
+Test.FailureTest:notVisible SUCCESS
+[DA.Internal.Prelude:557]: Could not find contract with ID(s) 009ff0368249f2d8a32ba424c4ceba64023e26c65146dd04402773c19bdf61e2c7100d2cb6244c128411b2d688a2cd29961070408394c26d6e0f6ff9e5676f1b4f. Additional debugging info: NotActive {additionalInfoCid = AnyContractId 009ff0368249f2d8a32ba424c4ceba64023e26c65146dd04402773c19bdf61e2c7100d2cb6244c128411b2d688a2cd29961070408394c26d6e0f6ff9e5676f1b4f}
+Test.FailureTest:alreadyArchived SUCCESS
+[DA.Internal.Prelude:557]: Failed with Status: FailureStatus {errorId = \"UNHANDLED_EXCEPTION/DA.Exception.PreconditionFailed:PreconditionFailed\", category = InvalidGivenCurrentSystemStateOther, message = \"Template precondition violated: Asset {custodian = 'Custodian-d4d95138', owner = 'Owner-9b3970be', instrumentId = \\\"JGB-10Y\\\", amount = 0.0, lock = None}\", meta = TextMap []}
+Test.FailureTest:preconditionViolated SUCCESS
+[DA.Internal.Prelude:557]: Failed with Status: FailureStatus {errorId = \"UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed\", category = InvalidGivenCurrentSystemStateOther, message = \"\\20998\\21106\\12377\\12427\\25968\\37327\\12399\\&0\\12424\\12426\\22823\\12365\\12367\\12289\\20803\\12398\\25968\\37327\\12424\\12426\\23567\\12373\\12367\\12377\\12427\", meta = TextMap []}
+Test.FailureTest:assertionInChoice SUCCESS
+[exit 0]

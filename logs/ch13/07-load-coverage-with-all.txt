@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch13/collateral-app/test
+$ dpm test --all --load-coverage-only --load-coverage <scratchpad>/b2s/cov/pledge.cov
+Cannot specify --all and --load-coverage-only at the same time.
+[exit 1]

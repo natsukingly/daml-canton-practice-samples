@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch25/collateral-app
+$ api/pledge-requests.sh
+{"package":"10a0688ef52d","representativePackageId":"10a0688ef52d","contractId":"0029c097aea43a46c830","createArgument":{"pledgeId":"PLEDGE-005","instrumentId":"JGB-10Y","minAmount":"60.0000000000"}}
+[exit 0]

@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch23/collateral-app/test
+$ dpm script --ide-ledger --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.TokenTest:transferFlow 2>&1 | grep -v CoordinatedShutdown
+[DA.Internal.Prelude:557]: HoldingView {owner = 'Owner-t-4f1df03a', instrumentId = InstrumentId {admin = 'Custodian-t-d4d95138', id = \"JGB-10Y\"}, amount = 100.0, lock = None, meta = Metadata {values = TextMap []}}
+Test.TokenTest:transferFlow SUCCESS
+[exit 0]

@@ -1,0 +1,7 @@
+# cwd: book2-sample/ch26/collateral-app
+$ node/restore-p1.sh
+DROP DATABASE
+CREATE DATABASE
+[pg_restore exit 0]
+public スキーマのテーブル数: 132
+[exit 0]

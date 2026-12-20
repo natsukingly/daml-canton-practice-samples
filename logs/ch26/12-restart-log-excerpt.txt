@@ -1,0 +1,13 @@
+# cwd: book2-sample/ch26/collateral-app
+$ L=<scratchpad>/b2s/canton-daemon.log
+n=$(grep -n "Starting Canton version" $L | tail -1 | cut -d: -f1)
+echo "# 復元後の起動以降の WARN/ERROR の件数"; tail -n +$n $L | grep -c -E " (WARN|ERROR) "
+echo "# participant1 の再処理に関する行"; tail -n +$n $L | grep -E "participant=participant1" | grep -E "Replaying|initial record time|recoverable indexing" | sed -E "s/ tid:[0-9a-f]+//" | cut -c1-260
+# 復元後の起動以降の WARN/ERROR の件数
+0
+# participant1 の再処理に関する行
+2026-12-12 18:21:53,640 [canton-env-ec-79] INFO  c.d.c.p.l.a.LedgerApiIndexer$:participant=participant1 - Ledger API Indexer started, initializing recoverable indexing.
+2026-12-12 18:21:55,823 [canton-env-ec-40] INFO  c.d.c.p.p.ParticipantTopologyTerminateProcessing:participant=participant1/psid=local::1220f266dc72::38-0 - Fetching effective state changes after initial record time 2026-12-12T09:20:43.202835Z at synchronizer-s
+2026-12-12 18:21:55,939 [canton-env-ec-76] INFO  c.d.c.p.s.ConnectedSynchronizer$EventProcessingMonitor:participant=participant1/psid=local::1220f266dc72::38-0 - Replaying requests 5 up to clean request index 4
+2026-12-12 18:21:55,939 [canton-env-ec-76] INFO  c.d.c.p.s.ConnectedSynchronizer$EventProcessingMonitor:participant=participant1/psid=local::1220f266dc72::38-0 - Replaying or processing locally stored events with sequencer counters 33 to 32
+[exit 0]

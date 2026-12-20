@@ -1,0 +1,54 @@
+# cwd: book2-sample/ch18/collateral-app
+# daemon のターミナル：第15章の daemon
+$ canton daemon -c node/canton.conf --bootstrap node/bootstrap.canton
+BOOTSTRAP-DONE
+# BOOTSTRAP-DONE まで 30 秒（計測は記録用のスクリプトによる）
+# sandbox のターミナル（本文 18.2 の1つ目）：--dar なしの sandbox（canton のログは scratchpad に出すため、起動したディレクトリは scratchpad）
+$ dpm sandbox
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+# ready まで 29 秒
+# curl のターミナル（本文 18.2 の2つ目）：本文 18.2 のコマンド
+$ curl -s localhost:6864/v2/packages | jq '.packageIds | length'
+34
+$ curl -s -w '\n[HTTP %{http_code}]\n' -X POST localhost:6864/v2/dars -H "Content-Type: application/octet-stream" --data-binary @main/.daml/dist/collateral-app-main-0.0.1.dar
+{}
+[HTTP 200]
+$ curl -s localhost:6864/v2/packages | jq '.packageIds | length'
+37
+$ curl -s localhost:6864/v2/packages | jq -r '.packageIds[]' | grep '^10a0688e'
+10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+$ curl -s localhost:6864/v2/packages/10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d/status; echo
+{"packageStatus":"PACKAGE_STATUS_REGISTERED"}
+$ curl -s -w '\n[HTTP %{http_code}]\n' -X POST localhost:6864/v2/dars -H "Content-Type: application/octet-stream" --data-binary @main/.daml/dist/collateral-app-main-0.0.1.dar
+{}
+[HTTP 200]
+# sandbox を動かしたまま daemon 側の JSON Ledger API に問い合わせる
+$ curl -s localhost:5013/v2/state/ledger-end; echo
+{"offset":18,"synchronizerTimes":[]}
+$ curl -s localhost:5023/v2/state/ledger-end; echo
+{"offset":13,"synchronizerTimes":[]}
+$ lsof -nP -iTCP -sTCP:LISTEN | awk 'NR==1 || /java/' | awk '{print $1, ($2=="14271" ? "daemon" : ($2=="15655" ? "sandbox" : "other")), $9}' | sort -t: -k2 -n | uniq
+COMMAND other NAME
+java daemon 127.0.0.1:5001
+java daemon 127.0.0.1:5002
+java daemon 127.0.0.1:5011
+java daemon 127.0.0.1:5012
+java daemon 127.0.0.1:5013
+java daemon 127.0.0.1:5021
+java daemon 127.0.0.1:5022
+java daemon 127.0.0.1:5023
+java daemon 127.0.0.1:5202
+java sandbox 127.0.0.1:6864
+java sandbox 127.0.0.1:6865
+java sandbox 127.0.0.1:6866
+java sandbox 127.0.0.1:6867
+java sandbox 127.0.0.1:6868
+java sandbox 127.0.0.1:6869
+$ （sandbox のターミナルで Ctrl+C）
+# sandbox を SIGINT で停止（2 秒）
+$ curl -s localhost:5013/v2/state/ledger-end; echo
+{"offset":18,"synchronizerTimes":[]}
+$ kill <canton daemon の pid>
+# daemon を停止した（2 秒）
+[exit 0]

@@ -1,0 +1,56 @@
+# cwd: book2-sample/ch13/collateral-app/test
+$ dpm test --load-coverage-only --load-coverage <scratchpad>/b2s/cov/pledge.cov --load-coverage <scratchpad>/b2s/cov/agent.cov --show-coverage
+Modules internal to this package:
+- Internal templates
+  0 defined
+  0 (100.0%) created
+  internal templates never created: 0
+- Internal template choices
+  0 defined
+  0 (100.0%) exercised
+  internal template choices never exercised: 0
+- Internal interface implementations
+  0 defined
+    0 internal interfaces
+    0 external interfaces
+- Internal interface choices
+  0 defined
+  0 (100.0%) exercised
+  internal interface choices never exercised: 0
+Modules external to this package:
+- External templates
+  6 defined
+  4 ( 66.7%) created in any tests
+  4 ( 66.7%) created in internal tests
+  0 (  0.0%) created in external tests
+  external templates never created: 2
+    collateral-app-keys:Keys.Account:AccountReader
+    collateral-app-keys:Keys.Account:CollateralAccount
+- External template choices
+  19 defined
+  7 ( 36.8%) exercised in any tests
+  7 ( 36.8%) exercised in internal tests
+  0 (  0.0%) exercised in external tests
+  external template choices never exercised: 12
+    collateral-app-main:Collateral.Asset:Asset:Archive
+    collateral-app-main:Collateral.Pledge:PledgeRequest:Archive
+    collateral-app-main:Collateral.Pledge:WithdrawalRequest:Archive
+    collateral-app-keys:Keys.Account:AccountReader:Archive
+    collateral-app-keys:Keys.Account:CollateralAccount:Archive
+    collateral-app-keys:Keys.Account:AccountReader:LookupByKey
+    collateral-app-main:Collateral.Asset:Asset:Merge
+    collateral-app-keys:Keys.Account:AccountReader:ReadByKey
+    collateral-app-main:Collateral.Pledge:PledgeRequest:RejectPledge
+    collateral-app-main:Collateral.Pledge:WithdrawalRequest:RejectWithdrawal
+    collateral-app-main:Collateral.Asset:Asset:Split
+    collateral-app-main:Collateral.Asset:Asset:Valuate
+- External interface implementations
+  0 defined
+- External interface choices
+  0 defined
+  0 (100.0%) exercised in any tests
+  0 (100.0%) exercised in internal tests
+  0 (100.0%) exercised in external tests
+  external interface choices never exercised: 0
+
+[exit 0]

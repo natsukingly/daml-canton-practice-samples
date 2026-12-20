@@ -1,0 +1,6 @@
+participant1.dars.list().map(_.name)
+participants.all.dars.upload("main/.daml/dist/collateral-app-main-0.0.1.dar")
+participant1.dars.list().filter(_.name.startsWith("collateral"))
+participant2.dars.list().filter(_.name.startsWith("collateral"))
+participant1.packages.list().filter(_.name.startsWith("collateral"))
+participant1.topology.vetted_packages.list().map(r => (r.item.participantId, r.item.packages.filter(_.packageId.startsWith("10a0688e"))))

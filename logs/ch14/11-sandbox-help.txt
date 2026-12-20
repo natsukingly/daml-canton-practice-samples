@@ -1,0 +1,30 @@
+# cwd: book2-sample/ch14/collateral-app
+$ dpm sandbox --help 2>&1 | head -2; echo "…（共通オプションは省略）"; dpm sandbox --help 2>&1 | sed -n "/^Command: sandbox \[options\]/,/^$/p"
+dpm script --help 2>&1 | grep -A1 -- "--upload-dar"
+Canton v3.8.0
+Usage: canton [daemon|run|generate|sandbox|sandbox-interactive|sandbox-console] [options] <args>...
+…（共通オプションは省略）
+Command: sandbox [options]
+Run Canton sandbox
+  --dev                    Run sandbox with dev version of the protocol
+  --nuck                   Run sandbox with NUCK support
+  --multi-sync             Run sandbox in a multi-synchronizer constellation
+  --ledger-api-port <value>
+                           Port for the sandbox Ledger API
+  --admin-api-port <value>
+                           Port for the sandbox Admin API
+  --json-api-port <value>  Port for the sandbox Json API
+  --sequencer-public-port <value>
+                           Port for the sequencer Public API
+  --sequencer-admin-port <value>
+                           Port for the sequencer Admin API
+  --mediator-admin-port <value>
+                           Port for the mediator Admin API
+  --canton-port-file <value>
+                           File that will contain the canton sandbox ports when ready
+  --static-time            Time on the sandbox should advance only when requested through the time service
+  --dar <value>            DAR file to upload to sandbox
+
+  --upload-dar <value>     Upload the dar before running. Only available over GRPC. Defaults to false
+  --json-test-summary <value>
+[exit 0]

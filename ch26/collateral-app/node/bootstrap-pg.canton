@@ -1,0 +1,17 @@
+// 初回だけ synchronizer を作り、DAR・party・ユーザーを入れる。再起動時は DB に残った状態をそのまま使う
+if (!participant1.synchronizers.is_connected("collateral")) {
+  bootstrap.synchronizer_local()
+  participant1.synchronizers.connect_local(sequencer1, alias = "collateral")
+  participant2.synchronizers.connect_local(sequencer1, alias = "collateral")
+  participants.all.dars.upload("main/.daml/dist/collateral-app-main-0.0.1.dar")
+  val custodian = participant1.parties.enable("Custodian")
+  val owner     = participant1.parties.enable("Owner")
+  val pledgee   = participant2.parties.enable("Pledgee")
+  val agent     = participant2.parties.enable("Agent")
+  participant1.ledger_api.users.create(id = "custodian", actAs = Set(custodian), primaryParty = Some(custodian))
+  participant1.ledger_api.users.create(id = "owner", actAs = Set(owner), primaryParty = Some(owner))
+  participant2.ledger_api.users.create(id = "pledgee", actAs = Set(pledgee), primaryParty = Some(pledgee))
+  participant2.ledger_api.users.create(id = "agent", actAs = Set(agent), readAs = Set(pledgee), primaryParty = Some(agent))
+}
+participant1.health.ping(participant2)
+println("BOOTSTRAP-DONE parties=" + participants.all.flatMap(_.parties.hosted().map(_.party.toProtoPrimitive.takeWhile(_ != ':'))).sorted.mkString(","))

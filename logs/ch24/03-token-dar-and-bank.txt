@@ -1,0 +1,34 @@
+# cwd: book2-sample/ch24/collateral-app
+$ (cat node/token-dar.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+[34mCompiling <book2-sample>/ch24/collateral-app/(console)[39m
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ [36mres0[39m: [32mMap[39m[[32mcom[39m.[32mdigitalasset[39m.[32mcanton[39m.[32mconsole[39m.[32mParticipantReference[39m, [32mString[39m] = [33mMap[39m(
+  [32mParticipant 'participant1'[39m -> [32m"e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d"[39m,
+  [32mParticipant 'participant2'[39m -> [32m"e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d"[39m
+)
+
+@ [36mres1[39m: [32mSeq[39m[[32mString[39m] = [33mList[39m(
+  [32m"collateral-app-token 0.0.1"[39m,
+  [32m"collateral-app-main 0.0.1"[39m
+)
+
+@ [36mres2[39m: [32mSeq[39m[[32mString[39m] = [33mList[39m(
+  [32m"splice-api-token-holding-v1 1.0.0"[39m,
+  [32m"splice-api-token-allocation-v1 1.0.0"[39m,
+  [32m"splice-api-token-metadata-v1 1.0.0"[39m
+)
+
+@ [36mbank[39m: [32mPartyId[39m = [32mBank::1220e85f3851...[39m
+
+@ [34mBye![39m
+[exit 0]

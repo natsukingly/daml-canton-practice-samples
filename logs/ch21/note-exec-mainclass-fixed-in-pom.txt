@@ -1,0 +1,27 @@
+# cwd: book2-sample/ch21/collateral-app
+$ eval "$(node/parties.sh)"; export PLEDGEE AGENT
+(cd clients/java && mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="25" > ../../api/out/subscriber-1.log 2>&1 &)
+sleep 8
+echo "--- 担保権者が依頼（p2）"; api/request-pledge.sh PLEDGE-003 JGB-5Y 40.0
+sleep 2
+echo "--- 保有者が JGB-5Y で応じる（p1）"; source api/env.sh; REQ=$(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest ".pledgeId == \"PLEDGE-003\""); A5=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-5Y\" and .lock == null"); api/accept-pledge.sh $REQ $A5
+sleep 20
+echo "--- 購読側の出力（subscriber-1.log）"; grep -v SLF4J api/out/subscriber-1.log; echo "--- 保存された offset"; cat clients/java/subscriber.offset; echo
+--- 担保権者が依頼（p2）
+CreatedEvent Collateral.Pledge:PledgeRequest 000193423d417abce1ca… 
+--- 保有者が JGB-5Y で応じる（p1）
+ArchivedEvent Collateral.Pledge:PledgeRequest 000193423d417abce1ca… 
+ArchivedEvent Collateral.Asset:Asset 00fa0acd79e9078da791… 
+CreatedEvent Collateral.Asset:Asset 00c9d20abdb114a320d2… 
+--- 購読側の出力（subscriber-1.log）
+[ERROR] Failed to execute goal org.codehaus.mojo:exec-maven-plugin:3.5.0:java (default-cli) on project collateral-java-client: An exception occurred while executing the Java class. null: NullPointerException -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+--- 保存された offset
+cat: clients/java/subscriber.offset: No such file or directory
+
+[exit 0]

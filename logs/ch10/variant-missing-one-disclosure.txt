@@ -1,0 +1,162 @@
+# 変更: variants/ch10/missing-one-disclosure を ch10/collateral-app に上書きした複製で実行
+# 差分:
+--- ch10/collateral-app/./test/daml/Test/DisclosureTest.daml	2026-12-12 15:14:57
++++ ./test/daml/Test/DisclosureTest.daml	2026-12-12 15:15:16
+@@ -21,7 +21,7 @@
+     exerciseCmd roleCid AgentValuate with assetCid = s.lockedCid; price = 0.98
+   assertMsg "評価額が98であること" (value == 98.0)
+ 
+-  releasedCid <- submit (actAs s.agent <> discloseMany [withdrawalDisclosure, lockedDisclosure]) do
++  releasedCid <- submit (actAs s.agent <> discloseMany [withdrawalDisclosure]) do
+     exerciseCmd roleCid AgentApproveWithdrawal with requestCid = s.withdrawalCid
+   released <- queryContractId s.owner releasedCid
+   assertMsg "引き出し後はロックが無いこと" (fmap (.lock) released == Some None)
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/DisclosureTest.daml
+Hidden:   no
+Range:    10:1-10:20
+Source:   Script: agentWithDisclosure
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.DisclosureTest:24:18:
+  Attempt to fetch or exercise a contract not visible to the reading parties.
+  Contract: 
+    #2:3 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+  actAs: 'Agent-b083556e'
+  readAs:
+  Disclosed to:
+    'Agent-b083556e', 'Owner-46350e7d', 'Pledgee-aab6a391',
+    'Custodian-5bf242ac'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises ApproveWithdrawal on #3:0 (Collateral.Pledge:WithdrawalRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+    with
+  Sub-transactions:
+     0
+     └─> 'Agent-b083556e' exercises AgentApproveWithdrawal on #4:0 (Collateral.Agent:CollateralAgent@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                          with
+                            requestCid = #3:0
+         children:
+         1
+         └─> 'Pledgee-aab6a391' fetches #3:0 (Collateral.Pledge:WithdrawalRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+         
+         2
+         └─> 'Pledgee-aab6a391' exercises ApproveWithdrawal on #3:0 (Collateral.Pledge:WithdrawalRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.AgentTest:24:15)
+  #0:0
+  │   consumed by: #2:2
+  │   referenced by #2:1, #2:2
+  │   disclosed to (since): 'Custodian-5bf242ac' (0),
+                            'Owner-46350e7d' (0)
+  │   divulged to (since): 'Pledgee-aab6a391' (2)
+  └─> 'Custodian-5bf242ac' and 'Owner-46350e7d' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-5bf242ac';
+                                                  owner = 'Owner-46350e7d';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.AgentTest:31:17)
+  #1:0
+  │   consumed by: #2:0
+  │   referenced by #2:0
+  │   disclosed to (since): 'Owner-46350e7d' (1),
+                            'Pledgee-aab6a391' (1)
+  └─> 'Pledgee-aab6a391' creates Collateral.Pledge:PledgeRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                         with
+                           pledgee = 'Pledgee-aab6a391';
+                           owner = 'Owner-46350e7d';
+                           pledgeId = "PLEDGE-001";
+                           instrumentId = "JGB-10Y";
+                           minAmount = 50.0000000000
+  
+  TX 2 1970-01-01T00:00:00Z (Test.AgentTest:38:16)
+  #2:0
+  │   disclosed to (since): 'Owner-46350e7d' (2),
+                            'Pledgee-aab6a391' (2)
+  └─> 'Owner-46350e7d' exercises AcceptPledge on #1:0 (Collateral.Pledge:PledgeRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                       with
+                         assetCid = #0:0
+      children:
+      #2:1
+      │   disclosed to (since): 'Owner-46350e7d' (2),
+                                'Pledgee-aab6a391' (2), 'Custodian-5bf242ac' (2)
+      └─> 'Owner-46350e7d' fetches #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+      
+      #2:2
+      │   disclosed to (since): 'Owner-46350e7d' (2),
+                                'Pledgee-aab6a391' (2), 'Custodian-5bf242ac' (2)
+      └─> 'Owner-46350e7d' and 'Pledgee-aab6a391' exercise Pledge on #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                                                  with
+                                                    pledgee = 'Pledgee-aab6a391';
+                                                    pledgeId = "PLEDGE-001"
+          children:
+          #2:3
+          │   referenced by #5:1
+          │   disclosed to (since): 'Owner-46350e7d' (2),
+                                    'Pledgee-aab6a391' (2), 'Custodian-5bf242ac' (2)
+          │   divulged to (since): 'Agent-b083556e' (5)
+          └─> 'Custodian-5bf242ac',
+              'Owner-46350e7d' and 'Pledgee-aab6a391' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                      with
+                                                        custodian = 'Custodian-5bf242ac';
+                                                        owner = 'Owner-46350e7d';
+                                                        instrumentId = "JGB-10Y";
+                                                        amount = 100.0000000000;
+                                                        lock =
+                                                          some (Collateral.Asset:PledgeLock@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d with
+                                                                  pledgee = 'Pledgee-aab6a391';
+                                                                  pledgeId = "PLEDGE-001")
+  
+  TX 3 1970-01-01T00:00:00Z (Test.AgentTest:40:20)
+  #3:0
+  │   disclosed to (since): 'Owner-46350e7d' (3),
+                            'Pledgee-aab6a391' (3)
+  └─> 'Owner-46350e7d' creates Collateral.Pledge:WithdrawalRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                       with
+                         owner = 'Owner-46350e7d';
+                         pledgee = 'Pledgee-aab6a391';
+                         assetCid = #2:3
+  
+  TX 4 1970-01-01T00:00:00Z (Test.DisclosureTest:12:23)
+  #4:0
+  │   referenced by #5:0
+  │   disclosed to (since): 'Agent-b083556e' (4),
+                            'Pledgee-aab6a391' (4)
+  └─> 'Pledgee-aab6a391' creates Collateral.Agent:CollateralAgent@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                         with
+                           pledgee = 'Pledgee-aab6a391'; agent = 'Agent-b083556e'
+  
+  TX 5 1970-01-01T00:00:00Z (Test.DisclosureTest:20:12)
+  #5:0
+  │   disclosed to (since): 'Agent-b083556e' (5),
+                            'Pledgee-aab6a391' (5)
+  └─> 'Agent-b083556e' exercises AgentValuate on #4:0 (Collateral.Agent:CollateralAgent@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                       with
+                         assetCid = #2:3; price = 0.9800000000
+      children:
+      #5:1
+      │   disclosed to (since): 'Agent-b083556e' (5),
+                                'Pledgee-aab6a391' (5), 'Custodian-5bf242ac' (5),
+                                'Owner-46350e7d' (5)
+      └─> 'Pledgee-aab6a391' fetches #2:3 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 11 passed
+Failed tests (passing tests omitted):
+daml/Test/DisclosureTest.daml: 1 test failed: agentWithDisclosure
+[dpm test exit 1]
+[exit 1]

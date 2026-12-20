@@ -1,0 +1,9 @@
+# cwd: book2-sample/ch14/collateral-app
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --script-name Init:summarize --ledger-host localhost --ledger-port 6865 --input-file <book2-sample>/logs/ch14/out/sandbox-init-result.json --output-file <book2-sample>/logs/ch14/out/sandbox-summary.json 2>&1 | grep -v CoordinatedShutdown; echo "[dpm script exit ${PIPESTATUS[0]}]"; cat <book2-sample>/logs/ch14/out/sandbox-summary.json
+[dpm script exit 0]
+{
+  "ownerAssets": 2,
+  "pledgeeRequests": 1,
+  "agentRoles": 1
+}
+[exit 0]

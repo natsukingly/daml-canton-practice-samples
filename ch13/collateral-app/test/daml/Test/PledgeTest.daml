@@ -1,0 +1,98 @@
+module Test.PledgeTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import DA.Optional (isNone)
+import Collateral.Asset
+import Collateral.Pledge
+import Test.Fixtures
+
+-- 担保権者の依頼に保有者が応じて担保に入れ、引き出しの依頼を担保権者が承認する
+pledgeAndWithdraw : Script ()
+pledgeAndWithdraw = script do
+  p <- allocateParties
+  assetCid  <- issueAsset p "JGB-10Y" 100.0
+  lockedCid <- pledgeAsset p "PLEDGE-001" assetCid
+
+  Some locked <- queryContractId p.pledgee lockedCid
+  locked.lock === Some PledgeLock with pledgee = p.pledgee; pledgeId = "PLEDGE-001"
+
+  withdrawalCid <- requestWithdrawal p lockedCid
+  releasedCid <- submit p.pledgee do
+    exerciseCmd withdrawalCid ApproveWithdrawal
+  released <- queryContractId p.owner releasedCid
+  fmap (.lock) released === Some None
+  gone <- queryContractId p.pledgee releasedCid
+  assertMsg "引き出し後は担保権者から見えないこと" (isNone gone)
+
+-- 担保権者が signatory に入ったことで、保有者だけでは担保を動かせない
+pledgeeSignatureRequired : Script ()
+pledgeeSignatureRequired = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+
+  submitMustFail p.owner do
+    exerciseCmd assetCid Pledge with pledgee = p.pledgee; pledgeId = "PLEDGE-001"
+
+  lockedCid <- pledgeAsset p "PLEDGE-001" assetCid
+  submitMustFail (actAs p.custodian <> actAs p.owner) do
+    archiveCmd lockedCid
+
+  remaining <- query @Asset p.pledgee
+  length remaining === 1
+
+-- 依頼の条件に合わない資産では応じられない。断ることはできる
+rejectPledge : Script ()
+rejectPledge = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 30.0
+  requestCid <- submit p.pledgee do
+    createCmd PledgeRequest with
+      pledgee      = p.pledgee
+      owner        = p.owner
+      pledgeId     = "PLEDGE-002"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+
+  submitMustFail p.owner do
+    exerciseCmd requestCid AcceptPledge with assetCid
+
+  submit p.owner do
+    exerciseCmd requestCid RejectPledge
+  requests <- query @PledgeRequest p.pledgee
+  requests === []
+
+-- 引き出しの依頼を担保権者が断ると、担保はそのまま残る
+rejectWithdrawal : Script ()
+rejectWithdrawal = script do
+  p <- allocateParties
+  assetCid      <- issueAsset p "JGB-10Y" 100.0
+  lockedCid     <- pledgeAsset p "PLEDGE-001" assetCid
+  withdrawalCid <- requestWithdrawal p lockedCid
+
+  submit p.pledgee do
+    exerciseCmd withdrawalCid RejectWithdrawal
+  Some stillLocked <- queryContractId p.owner lockedCid
+  fmap (.pledgee) stillLocked.lock === Some p.pledgee
+
+-- 依頼を出した側は、相手が応じる前ならアーカイブして取り下げられる
+withdrawRequests : Script ()
+withdrawRequests = script do
+  p <- allocateParties
+  assetCid      <- issueAsset p "JGB-10Y" 100.0
+  requestCid <- submit p.pledgee do
+    createCmd PledgeRequest with
+      pledgee      = p.pledgee
+      owner        = p.owner
+      pledgeId     = "PLEDGE-003"
+      instrumentId = "JGB-10Y"
+      minAmount    = 50.0
+  submit p.pledgee do
+    archiveCmd requestCid
+
+  lockedCid     <- pledgeAsset p "PLEDGE-004" assetCid
+  withdrawalCid <- requestWithdrawal p lockedCid
+  submit p.owner do
+    archiveCmd withdrawalCid
+  requests <- query @WithdrawalRequest p.pledgee
+  requests === []

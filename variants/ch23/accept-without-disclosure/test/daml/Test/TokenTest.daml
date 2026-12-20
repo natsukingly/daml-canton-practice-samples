@@ -1,0 +1,76 @@
+module Test.TokenTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import DA.Optional (isSome)
+import Splice.Api.Token.MetadataV1 (emptyMetadata)
+import Splice.Api.Token.HoldingV1
+import Token.Holding
+
+data TokenParties = TokenParties
+  with
+    custodian : Party  -- 国債の管理者
+    bank      : Party  -- 現金トークンの管理者
+    owner     : Party
+    pledgee   : Party
+  deriving (Eq, Show)
+
+allocateTokenParties : Text -> Script TokenParties
+allocateTokenParties suffix = do
+  custodian <- allocateParty ("Custodian" <> suffix)
+  bank      <- allocateParty ("Bank" <> suffix)
+  owner     <- allocateParty ("Owner" <> suffix)
+  pledgee   <- allocateParty ("Pledgee" <> suffix)
+  pure TokenParties with ..
+
+-- 管理者と保有者の2者でトークンを発行する
+issue : Party -> Party -> Text -> Decimal -> Script (ContractId TokenHolding)
+issue admin owner instrument amount =
+  submit (actAs admin <> actAs owner) do
+    createCmd TokenHolding with admin; owner; instrument; amount; lock = None
+
+-- 保有を CIP-0056 の Holding の view で読み、propose-accept で渡す
+transferFlow : Script ()
+transferFlow = do
+  TokenParties{..} <- allocateTokenParties "-t"
+  jgb <- issue custodian owner "JGB-10Y" 100.0
+  _   <- issue bank pledgee "JPY" 10000.0
+
+  -- interface で読む：テンプレートを知らなくても owner・instrumentId・amount が分かる
+  [(hid, Some v)] <- queryInterface @Holding owner
+  v.owner === owner
+  v.instrumentId === InstrumentId with admin = custodian; id = "JGB-10Y"
+  v.amount === 100.0
+  v.meta === emptyMetadata
+  debug v
+
+  -- 保有者が申し出て、担保権者が承諾する
+  offer <- submit owner do createCmd TransferOffer with sender = owner; receiver = pledgee; holdingCid = jgb
+  moved <- submit pledgee do exerciseCmd offer AcceptTransfer
+  Some h <- queryContractId pledgee moved
+  h.owner === pledgee
+  ownerViews <- queryInterface @Holding owner
+  length ownerViews === 0
+  pledgeeViews <- queryInterface @Holding pledgee
+  map (\(_, Some x) -> x.instrumentId.id) pledgeeViews === ["JPY", "JGB-10Y"]
+  pure ()
+
+-- 申し出なしに受け手が Transfer を直接行使すると、送り手の権限が足りない
+transferWithoutOffer : Script ()
+transferWithoutOffer = do
+  TokenParties{..} <- allocateTokenParties "-w"
+  jgb <- issue custodian owner "JGB-10Y" 100.0
+  submitMustFail pledgee do exerciseCmd jgb Transfer with newOwner = pledgee
+
+-- CIP-0056 の Lock を付けたトークンは移せない（担保の lock と同じ考え方。holders も signatory になる）
+lockedCannotMove : Script ()
+lockedCannotMove = do
+  TokenParties{..} <- allocateTokenParties "-l"
+  locked <- submit (actAs custodian <> actAs owner <> actAs pledgee) do
+    createCmd TokenHolding with
+      admin = custodian; owner; instrument = "JGB-10Y"; amount = 100.0
+      lock = Some Lock with holders = [pledgee]; expiresAt = None; expiresAfter = None; context = Some "PLEDGE-001"
+  [(_, Some v)] <- queryInterface @Holding owner
+  assertMsg "lock が view に出る" (isSome v.lock)
+  offer <- submit owner do createCmd TransferOffer with sender = owner; receiver = pledgee; holdingCid = locked
+  submitMustFail pledgee do exerciseCmd offer AcceptTransfer

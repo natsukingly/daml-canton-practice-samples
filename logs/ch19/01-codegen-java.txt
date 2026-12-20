@@ -1,0 +1,24 @@
+# cwd: book2-sample/ch19/collateral-app
+$ dpm codegen-java main/.daml/dist/collateral-app-main-0.0.1.dar=com.example -o clients/java/src/main/java; echo "[codegen exit $?]"; find clients/java/src/main/java -name "*.java" | sort | head -40; find clients/java/src/main/java -name "*.java" | wc -l
+Reading configuration from command line input: main/.daml/dist/collateral-app-main-0.0.1.dar=com.example,-o,clients/java/src/main/java
+[codegen exit 0]
+clients/java/src/main/java/com/example/collateral/agent/AgentApproveWithdrawal.java
+clients/java/src/main/java/com/example/collateral/agent/AgentValuate.java
+clients/java/src/main/java/com/example/collateral/agent/CollateralAgent.java
+clients/java/src/main/java/com/example/collateral/asset/Asset.java
+clients/java/src/main/java/com/example/collateral/asset/Merge.java
+clients/java/src/main/java/com/example/collateral/asset/Pledge.java
+clients/java/src/main/java/com/example/collateral/asset/PledgeLock.java
+clients/java/src/main/java/com/example/collateral/asset/Release.java
+clients/java/src/main/java/com/example/collateral/asset/Split.java
+clients/java/src/main/java/com/example/collateral/asset/Valuate.java
+clients/java/src/main/java/com/example/collateral/pledge/AcceptPledge.java
+clients/java/src/main/java/com/example/collateral/pledge/ApproveWithdrawal.java
+clients/java/src/main/java/com/example/collateral/pledge/PledgeRequest.java
+clients/java/src/main/java/com/example/collateral/pledge/RejectPledge.java
+clients/java/src/main/java/com/example/collateral/pledge/RejectWithdrawal.java
+clients/java/src/main/java/com/example/collateral/pledge/WithdrawalRequest.java
+clients/java/src/main/java/com/example/da/internal/template/Archive.java
+clients/java/src/main/java/com/example/da/types/Tuple2.java
+      18
+[exit 0]

@@ -1,0 +1,22 @@
+{
+  "default_participant": {
+    "host": "localhost",
+    "port": 5011
+  },
+  "participants": {
+    "participant1": {
+      "host": "localhost",
+      "port": 5011
+    },
+    "participant2": {
+      "host": "localhost",
+      "port": 5021
+    }
+  },
+  "party_participants": {
+    "Custodian::12207f9f9eb9d061024c14ab0aeef0a4a500922e8ee99e3f202a282c095b7af91ec7": "participant1",
+    "Owner::12207f9f9eb9d061024c14ab0aeef0a4a500922e8ee99e3f202a282c095b7af91ec7": "participant1",
+    "Pledgee::12202a140acbb8a2835d4a7d9e0bac48f8e9e4f963d3ea5d274278a7eeb45d787668": "participant2",
+    "Agent::12202a140acbb8a2835d4a7d9e0bac48f8e9e4f963d3ea5d274278a7eeb45d787668": "participant2"
+  }
+}

@@ -1,0 +1,17 @@
+# cwd: ~/canton-book2 に相当する <scratchpad>/ch23dl/canton-book2（curl の取得はこの記録の直前に同じコマンドで実行済み。ここでは取得済みのファイルを使い、残りを本文の順に流した）
+$ curl -fsSLO https://github.com/digital-asset/decentralized-canton-sync/releases/download/v0.11.0/0.11.0_splice-node.tar.gz
+$ ls -l 0.11.0_splice-node.tar.gz | awk "{print \$5, \$9}"
+$ tar -xzf 0.11.0_splice-node.tar.gz splice-node/dars/splice-api-token-holding-v1-1.0.0.dar splice-node/dars/splice-api-token-metadata-v1-1.0.0.dar splice-node/dars/splice-api-token-allocation-v1-1.0.0.dar
+$ mkdir -p collateral-app/token-dars
+$ cp splice-node/dars/splice-api-token-*-v1-1.0.0.dar collateral-app/token-dars/
+$ cd collateral-app
+$ ls token-dars
+$ shasum -a 256 token-dars/*.dar
+967849261 0.11.0_splice-node.tar.gz
+splice-api-token-allocation-v1-1.0.0.dar
+splice-api-token-holding-v1-1.0.0.dar
+splice-api-token-metadata-v1-1.0.0.dar
+c3f3b447142577ea4fa7d912ca11cd6821de7588e324e8877425932a02fccaa1  token-dars/splice-api-token-allocation-v1-1.0.0.dar
+ef75f8eb41a65810221784fdb78bb9dfac7cb22245aba14fa7cb7f69c34e0175  token-dars/splice-api-token-holding-v1-1.0.0.dar
+455eb160cb5abd4ae9918a6fbb9dad471f721adda39f0e5c76feef08d05637fc  token-dars/splice-api-token-metadata-v1-1.0.0.dar
+[exit 0]

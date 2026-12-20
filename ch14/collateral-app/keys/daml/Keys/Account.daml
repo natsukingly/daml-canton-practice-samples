@@ -1,0 +1,35 @@
+module Keys.Account where
+
+-- 保管機関が口座番号で管理する担保口座。
+-- key は（保管機関, 口座番号）で、保管機関が maintainer になる
+template CollateralAccount
+  with
+    custodian : Party  -- 保管機関
+    owner     : Party  -- 口座の名義人
+    accountId : Text   -- 口座番号
+  where
+    signatory custodian
+    observer owner
+    key (custodian, accountId) : (Party, Text)
+    maintainer key._1
+
+-- key で口座を引く窓口。reader が自分の権限で fetchByKey と lookupByKey を行う
+template AccountReader
+  with
+    reader : Party
+  where
+    signatory reader
+
+    -- key に当たる口座を1件返す。見つからなければ失敗する
+    nonconsuming choice ReadByKey : (ContractId CollateralAccount, CollateralAccount)
+      with
+        accountKey : (Party, Text)
+      controller reader
+      do fetchByKey @CollateralAccount accountKey
+
+    -- key に当たる口座を探す。見つからなければ None を返す
+    nonconsuming choice LookupByKey : Optional (ContractId CollateralAccount)
+      with
+        accountKey : (Party, Text)
+      controller reader
+      do lookupByKey @CollateralAccount accountKey

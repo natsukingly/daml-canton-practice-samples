@@ -1,0 +1,101 @@
+# cwd: book2-sample/ch26/collateral-app
+$ (cat node/ops.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+[34mCompiling <book2-sample>/ch26/collateral-app/(console)[39m
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ 
+@ [36mres0[39m: [32mBoolean[39m = [32mtrue[39m
+
+@ [36mres1[39m: [32mNodeStatus[39m[[32mParticipantStatus[39m] = [32mParticipant id: PAR::participant1::12207f9f9eb9d061024c14ab0aeef0a4a500922e8ee99e3f202a282c095b7af91ec7
+Uptime: 3m 24.372582s
+Ports: 
+	ledger: 5011
+	admin: 5012
+	json: 5013
+Connected synchronizers: 
+	local::1220f266dc72...::38-0
+Unhealthy synchronizers: None
+Active: true
+Components: 
+	db-storage : Ok()
+	acs-commitment-processor-manager : Ok()
+	ledger api indexer : Ok()
+	Synchronizers:
+		local::1220f266dc72...::38-0
+			connected-synchronizer : Ok()
+			sync-ephemeral-state : Ok()
+			sequencer-client : Ok()
+			acs-commitment-processor : Ok()
+			sequencer-connection-pool : Ok()
+			sequencer-subscription-pool : Ok()
+			internal-sequencer-connection-sequencer1-0 : Ok()
+			subscription-sequencer-connection-sequencer1-0 : Ok()
+Version: 3.8.1
+Supported protocol version(s): 36, 37, 38[39m
+
+@ [36mres2[39m: [32mResourceLimits[39m = [33mResourceLimits[39m(
+  maxInflightValidationRequests = [33mSome[39m(
+    value = [33mNonNegativeNumeric[39m(
+      value = [32m500[39m
+    )
+  ),
+  maxSubmissionRate = [33mSome[39m(
+    value = [33mNonNegativeNumeric[39m(
+      value = [32m200[39m
+    )
+  ),
+  maxSubmissionBurstFactor = [33mPositiveNumeric[39m(
+    value = [32m0.5[39m
+  )
+)
+
+@ 
+
+@ [36mres4[39m: [32mResourceLimits[39m = [33mResourceLimits[39m(
+  maxInflightValidationRequests = [33mSome[39m(
+    value = [33mNonNegativeNumeric[39m(
+      value = [32m100[39m
+    )
+  ),
+  maxSubmissionRate = [33mSome[39m(
+    value = [33mNonNegativeNumeric[39m(
+      value = [32m200[39m
+    )
+  ),
+  maxSubmissionBurstFactor = [33mPositiveNumeric[39m(
+    value = [32m0.5[39m
+  )
+)
+
+@ 
+@ [36mfp[39m: [32mFingerprint[39m = [32m12207f9f9eb9...[39m
+
+@ 2026-12-12 18:21:29,975 [main] ERROR c.d.c.c.CantonConsoleEnvironment - Request failed for participant1.
+  GrpcRequestRefusedByServer: FAILED_PRECONDITION/Remote export of private keys only allowed when explicitly enabled
+  Request: ExportKeyPair(12207f9f9eb9...,38,None)
+  Trailers: Metadata(content-type=application/grpc)
+  Command SecretKeyAdministration.download invoked from cmd6.sc:1
+[31mcom.digitalasset.canton.console.CommandFailure: Command execution failed.
+[39m
+
+
+@ 
+@ 2026-12-12 18:21:30,048 [main] ERROR c.d.c.c.c.ParticipantRepairAdministration:participant=participant1 - The command is currently disabled.
+You need to enable it explicitly by setting `canton.features.enable-repair-commands = yes` in your Canton configuration file (`.conf`).
+Call site: com.digitalasset.canton.console.commands.ParticipantRepairAdministration.purge(ParticipantRepairAdministration.scala:87)
+
+[31mcom.digitalasset.canton.console.CommandFailure: Command execution failed.
+[39m
+
+
+@ [34mBye![39m
+[exit 0]

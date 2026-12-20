@@ -1,0 +1,11 @@
+sdk-version: 3.8.0
+name: collateral-app-token
+source: daml
+version: 0.0.1
+dependencies:
+  - daml-prim
+  - daml-stdlib
+# CIP-0056（トークン標準）の interface は、Splice の配布物に入っている API の DAR を data-dependencies で読む
+data-dependencies:
+  - ../token-dars/splice-api-token-metadata-v1-1.0.0.dar
+  - ../token-dars/splice-api-token-holding-v1-1.0.0.dar

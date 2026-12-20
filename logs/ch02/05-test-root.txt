@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch02/collateral-app
+$ dpm test
+daml test: Not in package.
+[exit 1]

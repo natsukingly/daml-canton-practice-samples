@@ -1,0 +1,53 @@
+# 変更: variants/ch15/sequencer-reference を ch15/collateral-app に上書きした複製で実行
+# 差分:
+--- ch15/collateral-app/./node/canton.conf	2026-12-12 15:39:13
++++ ./node/canton.conf	2026-12-12 15:40:19
+@@ -7,7 +7,7 @@
+       storage.type = memory
+       public-api.port = 5001   // participant がつなぐ口
+       admin-api.port = 5002    // 管理用（Console がつなぐ）
+-      sequencer.type = BFT     // 3.8 で選べるのは BFT だけ
++      sequencer.type = reference
+     }
+   }
+   mediators {
+# cwd: collateral-app/.
+$ source <book2-env>/node/env.sh; canton run node/startup.canton -c node/canton.conf --log-file-name=<scratchpad>/b2s/v-seqref.log
+2026-12-12 15:40:32,783 [canton-env-ec-44] ERROR c.d.c.l.a.ApiRequestLogger:sequencer=sequencer1 tid:d3b6e9bee048f5d4e9d7a02d280847a2 - Request c.d.c.s.a.v.SequencerInitializationService/InitializeSequencerFromGenesisStateV2 by grpc:/127.0.0.1:54477: failed with UNKNOWN/Sequencer of type reference is no longer supported. Please use a supported sequencer type instead.
+java.lang.RuntimeException: Sequencer of type reference is no longer supported. Please use a supported sequencer type instead.
+	at scala.sys.package$.error(package.scala:27)
+	at com.digitalasset.canton.synchronizer.sequencer.SequencerMetaFactory$.createFactory(SequencerFactory.scala:97)
+	at com.digitalasset.canton.synchronizer.sequencer.SequencerNodeBootstrap$WaitForSequencerToSynchronizerInit.createSequencerFactory(SequencerNode.scala:338)
+	at com.digitalasset.canton.synchronizer.sequencer.SequencerNodeBootstrap$WaitForSequencerToSynchronizerInit.$anonfun$initialize$2(SequencerNode.scala:496)
+	at com.digitalasset.canton.util.TryUtil$.tryCatchInterrupted(TryUtil.scala:24)
+	at com.digitalasset.canton.lifecycle.HasSynchronizeWithReaders.$anonfun$withReader$1(HasSynchronizeWithReaders.scala:62)
+	at com.digitalasset.canton.lifecycle.UnlessShutdown$Outcome.map(UnlessShutdown.scala:63)
+	at com.digitalasset.canton.lifecycle.UnlessShutdown$Outcome.map(UnlessShutdown.scala:61)
+	at com.digitalasset.canton.lifecycle.HasSynchronizeWithReaders.withReader(HasSynchronizeWithReaders.scala:61)
+	at com.digitalasset.canton.lifecycle.HasSynchronizeWithReaders.withReader$(HasSynchronizeWithReaders.scala:58)
+	at com.digitalasset.canton.environment.BootstrapStage.withReader(BootstrapStage.scala:66)
+	at com.digitalasset.canton.lifecycle.PerformUnlessClosing.synchronizeWithClosingUS(PerformUnlessClosing.scala:40)
+	at com.digitalasset.canton.lifecycle.PerformUnlessClosing.synchronizeWithClosingUS$(PerformUnlessClosing.scala:37)
+	at com.digitalasset.canton.environment.BootstrapStage.synchronizeWithClosingUS(BootstrapStage.scala:66)
+	at com.digitalasset.canton.lifecycle.HasSynchronizeWithClosing.synchronizeWithClosing(HasSynchronizeWithClosing.scala:52)
+	at com.digitalasset.canton.lifecycle.HasSynchronizeWithClosing.synchronizeWithClosing$(HasSynchronizeWithClosing.scala:48)
+	at com.digitalasset.canton.environment.BootstrapStage.synchronizeWithClosing(BootstrapStage.scala:66)
+	at com.digitalasset.canton.environment.BootstrapStageWithStorage.$anonfun$completeWithExternalUS$9(BootstrapStage.scala:318)
+	at cats.data.EitherT.$anonfun$flatMap$1(EitherT.scala:446)
+	at com.digitalasset.canton.lifecycle.FutureUnlessShutdownImpl$$anon$5.$anonfun$flatMap$1(FutureUnlessShutdown.scala:359)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:503)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+2026-12-12 15:40:32,826 [main] ERROR c.d.c.c.CantonConsoleEnvironment - Request failed for sequencer1.
+  GrpcServerError: UNKNOWN/Sequencer of type reference is no longer supported. Please use a supported sequencer type instead.
+  Request: InitializeFromGenesisStateV2(com.google.protobuf.RopeByteString$RopeInputStream@78493ce5,StaticSynchronizerParameters(
+  required signing specs = RequiredSigningSpecs(algorithms = Set(Ed25519, EC-DSA-SHA256, EC-DSA-SHA384, ML-DSA-65), keys = Set(EC-P ...
+  Trailers: Metadata(content-type=application/grpc)
+  Command SequencerAdministration.$anonfun$assign_from_genesis_stateV2$1 invoked from TraceContext.scala:114
+2026-12-12 15:40:32,830 [main] ERROR c.d.canton.ConsoleScriptRunner - Script execution failed: com.digitalasset.canton.console.CommandFailure: Command execution failed.
+
+[exit 1]

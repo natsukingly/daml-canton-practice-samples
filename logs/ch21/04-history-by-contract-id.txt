@@ -1,0 +1,9 @@
+# cwd: book2-sample/ch21/collateral-app
+$ CID=$(jq -r ".assets[0]" node/init-result.json); echo "CID=${CID:0:20}… （第17章で作った JGB-10Y。第18章で担保に入ってアーカイブ済み）"
+cd clients/java && mvn -B -q compile && mvn -B -q exec:java -Dexec.mainClass=com.example.client.History -Dexec.args="5011 $CID" 2>&1 | grep -v SLF4J
+echo "--- 担保権者側（p2）で同じ contractId"; mvn -B -q exec:java -Dexec.mainClass=com.example.client.History -Dexec.args="5021 $CID" 2>&1 | grep -v SLF4J | head -5
+CID=007dc6bdd679d0419179… （第17章で作った JGB-10Y。第18章で担保に入ってアーカイブ済み）
+offset=35 | Created Asset
+offset=44 | Archived Asset
+--- 担保権者側（p2）で同じ contractId
+[exit 0]

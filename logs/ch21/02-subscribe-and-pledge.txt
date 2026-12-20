@@ -1,0 +1,29 @@
+# cwd: book2-sample/ch21/collateral-app
+$ eval "$(node/parties.sh)"; export PLEDGEE AGENT
+(cd clients/java && mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="25" > ../../api/out/subscriber-1.log 2>&1 &)
+sleep 8
+echo "--- 担保権者が依頼（p2）"; api/request-pledge.sh PLEDGE-004 JGB-2Y 50.0
+sleep 2
+echo "--- 保有者が JGB-2Y（50）で応じる（p1）"; source api/env.sh; REQ=$(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest ".pledgeId == \"PLEDGE-004\""); A2=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-2Y\" and .amount == \"50.0000000000\" and .lock == null"); api/accept-pledge.sh $REQ $A2
+sleep 20
+echo "--- 購読側の出力（subscriber-1.log）"; grep -v SLF4J api/out/subscriber-1.log; echo "--- 保存された offset"; cat clients/java/subscriber.offset; echo
+--- 担保権者が依頼（p2）
+CreatedEvent Collateral.Pledge:PledgeRequest 008c0b8ccae4d8cdd364… 
+--- 保有者が JGB-2Y（50）で応じる（p1）
+ArchivedEvent Collateral.Pledge:PledgeRequest 008c0b8ccae4d8cdd364… 
+ArchivedEvent Collateral.Asset:Asset 001127373268ce065ab1… 
+CreatedEvent Collateral.Asset:Asset 00836a7888766b6680ed… 
+--- 購読側の出力（subscriber-1.log）
+snapshot at offset 69
+  active CollateralAgent 00fc8584461b944d… 
+  active Asset 00c9d20abdb114a3… JGB-5Y
+update offset 70 (1 events)
+  created  PledgeRequest 008c0b8ccae4d8cd… JGB-2Y
+update offset 74 (2 events)
+  archived PledgeRequest 008c0b8ccae4d8cd…
+  created  Asset 00836a7888766b66… JGB-2Y
+  → AgentValuate 50.0000000000 x 99.0 = 4950.0000000000
+stop. saved offset 74
+--- 保存された offset
+74
+[exit 0]

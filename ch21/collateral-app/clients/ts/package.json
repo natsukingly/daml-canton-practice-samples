@@ -1,0 +1,11 @@
+{
+  "name": "collateral-ts-client",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "tsc", "start": "node dist/server.js" },
+  "dependencies": {
+    "@daml/types": "3.8.1",
+    "@daml.js/collateral-app-main-0.0.1": "file:./daml.js/collateral-app-main-0.0.1"
+  },
+  "devDependencies": { "typescript": "5.9.3", "@types/node": "^22.0.0" }
+}

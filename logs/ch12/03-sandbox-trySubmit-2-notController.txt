@@ -1,0 +1,7 @@
+$ dpm sandbox  --dar collateral-app-main-0.0.1.dar
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:notController --ledger-host localhost --ledger-port 6865
+[DA.Internal.Prelude:557]: Authorization failure: DAML_AUTHORIZATION_ERROR(8,b479022c): Interpretation error: Error: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-9b3970be::12206433004c27bf247861c31f37a6103f0062ac779b21951b30c795814081b6de74, but only Custodian-d4d95138::12206433004c27bf247861c31f37a6103f0062ac779b21951b30c795814081b6de74 were given
+Test.FailureTest:notController SUCCESS
+[dpm script exit 0]

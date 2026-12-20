@@ -1,0 +1,6 @@
+# cwd: book2-sample/ch24/collateral-app/test
+$ dpm script --ide-ledger --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.DvpTest:dvpFlow 2>&1 | grep -v CoordinatedShutdown
+[DA.Internal.Prelude:557]: (\"owner\",[(\"JPY\",9850.0)])
+[DA.Internal.Prelude:557]: (\"pledgee\",[(\"JGB-10Y\",100.0)])
+Test.DvpTest:dvpFlow SUCCESS
+[exit 0]

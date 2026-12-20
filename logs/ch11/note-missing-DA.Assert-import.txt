@@ -1,0 +1,187 @@
+# cwd: book2-sample/ch11/collateral-app
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+daml/Test/AgentTest.daml:25:9: error:
+daml/Test/AgentTest.daml:29:25: error:
+daml/Test/AssetTest.daml:36:9: error:
+daml/Test/AssetTest.daml:50:25: error:
+daml/Test/AssetTest.daml:54:19: error:
+daml/Test/DisclosureTest.daml:23:9: error:
+daml/Test/DisclosureTest.daml:28:25: error:
+daml/Test/DisclosureTest.daml:45:11: error:
+daml/Test/PledgeTest.daml:17:15: error:
+daml/Test/PledgeTest.daml:23:25: error:
+daml/Test/PledgeTest.daml:41:20: error:
+daml/Test/PledgeTest.daml:62:12: error:
+ERROR: Creation of DAR file failed.
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc
+[dpm build exit 1]
+----- dpm build の出力全文 -----
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <book2-sample>/ch11/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <book2-sample>/ch11/collateral-app.
+
+2026-12-12 06:17:04.10 [INFO]  [multi-package build] 
+Building <book2-sample>/ch11/collateral-app/main
+
+2026-12-12 06:17:06.38 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+
+2026-12-12 06:17:07.91 [INFO]  [build] 
+Created .daml/dist/collateral-app-main-0.0.1.dar
+
+2026-12-12 06:17:07.94 [INFO]  [multi-package build] 
+Building <book2-sample>/ch11/collateral-app/keys
+
+2026-12-12 06:17:10.32 [INFO]  [build] 
+Compiling collateral-app-keys to a DAR.
+
+2026-12-12 06:17:11.78 [INFO]  [build] 
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+
+2026-12-12 06:17:11.86 [INFO]  [multi-package build] 
+Building <book2-sample>/ch11/collateral-app/test
+
+2026-12-12 06:17:22.22 [INFO]  [build] 
+Compiling collateral-app-test to a DAR.
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/AgentTest.daml
+Hidden:   no
+Range:    25:9-25:12
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AgentTest.daml:25:9: error:
+    Variable not in scope:
+      (===) : Numeric 10 -> Numeric n0 -> Script a0[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/AgentTest.daml
+Hidden:   no
+Range:    29:25-29:28
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AgentTest.daml:29:25: error:
+    Variable not in scope:
+      (===)
+        : Optional (Optional Collateral.Asset.PledgeLock)
+          -> Optional (Optional a1) -> Script ()[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    36:9-36:12
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:36:9: error:
+    Variable not in scope:
+      (===) : Numeric 10 -> Numeric n0 -> Script a0[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    50:25-50:28
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:50:25: error:
+    Variable not in scope:
+      (===) : Optional (Numeric 10) -> Optional (Numeric n1) -> Script a1[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    54:19-54:22
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:54:19: error:
+    Variable not in scope: (===) : Int -> Int -> Script ()[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/DisclosureTest.daml
+Hidden:   no
+Range:    23:9-23:12
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/DisclosureTest.daml:23:9: error:
+    Variable not in scope:
+      (===) : Numeric 10 -> Numeric n0 -> Script a2[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/DisclosureTest.daml
+Hidden:   no
+Range:    28:25-28:28
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/DisclosureTest.daml:28:25: error:
+    Variable not in scope:
+      (===)
+        : Optional (Optional Collateral.Asset.PledgeLock)
+          -> Optional (Optional a3) -> Script ()[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/DisclosureTest.daml
+Hidden:   no
+Range:    45:11-45:14
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/DisclosureTest.daml:45:11: error:
+    Variable not in scope:
+      (===) : Optional Collateral.Asset.Asset -> Optional a0 -> Script a1[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    17:15-17:18
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/PledgeTest.daml:17:15: error:
+    Variable not in scope:
+      (===) : Optional PledgeLock -> Optional PledgeLock -> Script a1[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    23:25-23:28
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/PledgeTest.daml:23:25: error:
+    Variable not in scope:
+      (===)
+        : Optional (Optional PledgeLock)
+          -> Optional (Optional a2) -> Script a3[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    41:20-41:23
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/PledgeTest.daml:41:20: error:
+    Variable not in scope: (===) : Int -> Int -> Script ()[0m
+File:    
+  <book2-sample>/ch11/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    62:12-62:15
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/PledgeTest.daml:62:12: error:
+    Variable not in scope:
+      (===)
+        : [(ContractId PledgeRequest, PledgeRequest)] -> [a0] -> Script ()[0m
+ERROR: Creation of DAR file failed.
+File:    
+  <book2-sample>/ch11/collateral-app/test
+Hidden:   no
+Range:    1:1-2:1
+Source:   compiler
+Severity: DsError
+Message: 
+[0;91mFailed to build package at <book2-sample>/ch11/collateral-app/test.
+CallStack (from HasCallStack):
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc[0m
+damlc: Error when running Shake build system:
+BadDependency "BuildMulti"
+
+[exit 1]

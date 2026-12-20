@@ -1,0 +1,6 @@
+$ dpm sandbox --nuck --dar collateral-app-keys-0.0.1.dar
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.KeysTest:duplicateKeys --ledger-host localhost --ledger-port 6865
+Test.KeysTest:duplicateKeys SUCCESS
+[dpm script exit 0]

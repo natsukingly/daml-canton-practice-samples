@@ -1,0 +1,23 @@
+# cwd: book2-sample/ch02/collateral-app
+$ dpm build
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <book2-sample>/ch02/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <book2-sample>/ch02/collateral-app.
+
+2026-12-12 05:53:43.28 [INFO]  [multi-package build] 
+Building <book2-sample>/ch02/collateral-app/main
+
+2026-12-12 05:53:44.90 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+
+2026-12-12 05:53:45.73 [INFO]  [build] 
+Created .daml/dist/collateral-app-main-0.0.1.dar
+
+2026-12-12 05:53:45.76 [INFO]  [multi-package build] 
+Building <book2-sample>/ch02/collateral-app/test
+
+2026-12-12 05:54:03.03 [INFO]  [build] 
+Compiling collateral-app-test to a DAR.
+
+2026-12-12 05:54:04.01 [INFO]  [build] 
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[exit 0]

@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch18/collateral-app
+$ curl -s localhost:5013/v2/state/ledger-end; echo; curl -s localhost:5023/v2/state/ledger-end; echo
+{"offset":43,"synchronizerTimes":[]}
+{"offset":33,"synchronizerTimes":[]}
+[exit 0]

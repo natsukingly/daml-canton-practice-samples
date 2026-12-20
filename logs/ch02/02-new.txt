@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch02
+$ dpm new collateral-app
+Created a new project in "collateral-app" based on the template "skeleton".
+[exit 0]

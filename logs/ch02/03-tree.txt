@@ -1,0 +1,11 @@
+# cwd: book2-sample/ch02
+$ find collateral-app -type f | sort
+collateral-app/.dlint.yaml
+collateral-app/.gitattributes
+collateral-app/.gitignore
+collateral-app/main/daml.yaml
+collateral-app/main/daml/Main.daml
+collateral-app/multi-package.yaml
+collateral-app/test/daml.yaml
+collateral-app/test/daml/Test.daml
+[exit 0]

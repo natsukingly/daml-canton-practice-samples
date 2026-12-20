@@ -1,0 +1,6 @@
+# 2026-12-13。第26章 26.1 の冒頭の停止を、ch21 の検証の台帳（daemon は第15章の node/canton.conf）で確かめた。PQS の停止は logs/ch22/08-queries-by-party-localpg.txt の末尾
+$ kill $(pgrep -f 'canton-open-source-3.8.1.*daemon')
+# 対象の pid: 59611（この記録の前に起動した daemon 59611 と一致）
+# 停止まで 4 秒
+$ lsof -nP -iTCP:5011 -sTCP:LISTEN | wc -l
+       0

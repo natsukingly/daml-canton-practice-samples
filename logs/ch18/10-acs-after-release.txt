@@ -1,0 +1,8 @@
+# cwd: book2-sample/ch18/collateral-app
+$ source api/env.sh; api/acs.sh $P1 $OWNER; api/acs.sh $P2 $PLEDGEE
+ledger-end: 59
+Collateral.Asset:Asset 00fa0acd79e9078da791… {"instrumentId":"JGB-5Y","amount":"50.0000000000"}
+Collateral.Asset:Asset 0015a0ed18d251a58538… {"instrumentId":"JGB-10Y","amount":"100.0000000000"}
+ledger-end: 48
+Collateral.Agent:CollateralAgent 00fc8584461b944d75aa… {}
+[exit 0]

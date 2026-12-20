@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch24/collateral-app/test
+$ dpm script --ide-ledger --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.DvpTest:executorAlone 2>&1 | grep -v CoordinatedShutdown
+[DA.Internal.Prelude:557]: \"node NodeId(0) (e96e0da10e927a5afb70d95073c90b3ef7d351a5d50cdc96aa7cf74c66a5c15d:Token.Holding:TokenAllocation) requires authorizers Agent-a-c812a76d,Owner-a-4f1df03a,Pledgee-a-1df42503, but only Agent-a-c812a76d were given\"
+Test.DvpTest:executorAlone SUCCESS
+[exit 0]

@@ -1,0 +1,81 @@
+# 変更: variants/ch23/locked-submit を ch23/collateral-app に上書きした複製で実行
+# 差分:
+--- ch23/collateral-app/./test/daml/Test/TokenTest.daml	2026-12-12 17:57:48
++++ ./test/daml/Test/TokenTest.daml	2026-12-12 17:58:55
+@@ -76,4 +76,5 @@
+   assertMsg "lock が view に出る" (isSome v.lock)
+   offer <- submit owner do createCmd TransferOffer with sender = owner; receiver = pledgee; holdingCid = locked
+   -- ロックの holders に担保権者がいるので、担保権者はこのトークンを見える。開示なしで承諾を試み、ロックで止まる
+-  submitMustFail pledgee do exerciseCmd offer AcceptTransfer
++  submit pledgee do exerciseCmd offer AcceptTransfer
++  pure ()
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh --test-pattern lockedCannotMove
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-token-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test --test-pattern lockedCannotMove
+File:    
+  <複製>/collateral-app/test/daml/Test/TokenTest.daml
+Hidden:   no
+Range:    69:1-69:17
+Source:   Script: lockedCannotMove
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.TokenTest:79:3:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: ロックされたトークンは移せない
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises Transfer on #0:0 (Token.Holding:TokenHolding@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392)
+    with
+      newOwner = 'Pledgee-l-1df42503'
+  Sub-transactions:
+     0
+     └─> 'Pledgee-l-1df42503' exercises AcceptTransfer on #1:0 (Token.Holding:TransferOffer@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392)
+         children:
+         1
+         └─> 'Owner-l-4f1df03a' and 'Pledgee-l-1df42503' exercise Transfer on #0:0 (Token.Holding:TokenHolding@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392)
+                                                         with
+                                                           newOwner = 'Pledgee-l-1df42503'
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.TokenTest:71:13)
+  #0:0
+  │   disclosed to (since): 'Custodian-l-d4d95138' (0),
+                            'Owner-l-4f1df03a' (0), 'Pledgee-l-1df42503' (0)
+  └─> 'Custodian-l-d4d95138',
+      'Owner-l-4f1df03a' and 'Pledgee-l-1df42503' create Token.Holding:TokenHolding@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392
+                                                  with
+                                                    admin = 'Custodian-l-d4d95138';
+                                                    owner = 'Owner-l-4f1df03a';
+                                                    instrument = "JGB-10Y";
+                                                    amount = 100.0000000000;
+                                                    lock =
+                                                      some (Splice.Api.Token.HoldingV1:Lock@718a0f77e505a8de22f188bd4c87fe74101274e9d4cb1bfac7d09aec7158d35b with
+                                                              holders = ['Pledgee-l-1df42503'];
+                                                              expiresAt = none;
+                                                              expiresAfter = none;
+                                                              context = some "PLEDGE-001")
+  
+  TX 1 1970-01-01T00:00:00Z (Test.TokenTest:77:12)
+  #1:0
+  │   disclosed to (since): 'Owner-l-4f1df03a' (1),
+                            'Pledgee-l-1df42503' (1)
+  └─> 'Owner-l-4f1df03a' creates Token.Holding:TransferOffer@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392
+                         with
+                           sender = 'Owner-l-4f1df03a';
+                           receiver = 'Pledgee-l-1df42503';
+                           holdingCid = #0:0[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 0 passed
+Failed tests (passing tests omitted):
+daml/Test/TokenTest.daml: 1 test failed: lockedCannotMove
+[dpm test exit 1]
+[exit 1]

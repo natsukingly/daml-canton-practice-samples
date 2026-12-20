@@ -1,0 +1,68 @@
+# 変更: variants/ch03/missing-field を ch03/collateral-app に上書きした複製で実行
+# 差分:
+--- ch03/collateral-app/./test/daml/Test/AssetTest.daml	2026-12-12 14:58:45
++++ ./test/daml/Test/AssetTest.daml	2026-12-12 14:59:16
+@@ -14,7 +14,6 @@
+       custodian
+       owner
+       instrumentId = "JGB-10Y"
+-      amount       = 100.0
+ 
+   found <- queryContractId custodian assetCid
+   case found of
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+daml/Test/AssetTest.daml:13:15: error:
+ERROR: Creation of DAR file failed.
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc
+[dpm build exit 1]
+----- dpm build の出力全文 -----
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <複製>/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <複製>/collateral-app.
+
+2026-12-12 06:00:19.38 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/main
+
+2026-12-12 06:00:21.07 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+
+2026-12-12 06:00:21.97 [INFO]  [build] 
+Created .daml/dist/collateral-app-main-0.0.1.dar
+
+2026-12-12 06:00:22.00 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/test
+
+2026-12-12 06:00:32.45 [INFO]  [build] 
+Compiling collateral-app-test to a DAR.
+File:    
+  <複製>/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    13:15-16:31
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:13:15: error:
+    • Constructor ‘Asset’ does not have the required strict field(s): amount
+    • In the first argument of ‘createCmd’, namely
+        ‘Asset {custodian, owner, instrumentId = "JGB-10Y"}’
+      In a stmt of a 'do' block:
+        createCmd Asset {custodian, owner, instrumentId = "JGB-10Y"}
+      In the second argument of ‘submit’, namely
+        ‘do createCmd Asset {custodian, owner, instrumentId = "JGB-10Y"}’[0m
+ERROR: Creation of DAR file failed.
+File:    
+  <複製>/collateral-app/test
+Hidden:   no
+Range:    1:1-2:1
+Source:   compiler
+Severity: DsError
+Message: 
+[0;91mFailed to build package at <複製>/collateral-app/test.
+CallStack (from HasCallStack):
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc[0m
+damlc: Error when running Shake build system:
+BadDependency "BuildMulti"
+
+[exit 1]

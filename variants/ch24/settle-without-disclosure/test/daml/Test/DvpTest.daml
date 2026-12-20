@@ -1,0 +1,147 @@
+module Test.DvpTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import DA.Time (addRelTime, days, hours)
+import Splice.Api.Token.MetadataV1
+import Splice.Api.Token.HoldingV1
+import Splice.Api.Token.AllocationV1
+import Token.Holding
+import Token.Dvp
+import Test.TokenTest (issue)
+
+data DvpParties = DvpParties
+  with
+    custodian : Party  -- 国債の管理者
+    bank      : Party  -- 現金トークンの管理者
+    owner     : Party  -- 売り手（国債を渡す）
+    pledgee   : Party  -- 買い手（現金を渡す）
+    agent     : Party  -- 決済の代行者（executor）
+  deriving (Eq, Show)
+
+data Prepared = Prepared
+  with
+    agreementCid : ContractId DvPAgreement
+    bondAlloc : ContractId TokenAllocation
+    cashAlloc : ContractId TokenAllocation
+    disclosures : [Disclosure]   -- executor に渡す、ロック済みトークンの開示（Disclosure は Show を持たないので deriving しない）
+
+jgb, jpy : Party -> Party -> InstrumentId
+jgb custodian _ = InstrumentId with admin = custodian; id = "JGB-10Y"
+jpy _ bank      = InstrumentId with admin = bank; id = "JPY"
+
+-- 取引の合意から、両者の割り当てまで（Settle の直前の状態）を作る
+prepareDvp : DvpParties -> Script Prepared
+prepareDvp DvpParties{..} = do
+  bondCid <- issue custodian owner "JGB-10Y" 100.0
+  cashCid <- issue bank pledgee "JPY" 9850.0
+
+  -- 1. 売り手が申し込み、買い手が承諾する（propose-accept）
+  proposal <- submit owner do
+    createCmd DvPProposal with
+      seller = owner; buyer = pledgee; executor = agent; tradeId = "DVP-001"
+      bond = jgb custodian bank; bondAmount = 100.0
+      cash = jpy custodian bank; cashAmount = 9850.0
+  agreementCid <- submit pledgee do exerciseCmd proposal AcceptDvP
+
+  -- 2. 両者がそれぞれのトークンを leg に割り当てる
+  now <- getTime
+  let settlement = SettlementInfo with
+        executor = agent
+        settlementRef = Reference with id = "DVP-001"; cid = None
+        requestedAt = now
+        allocateBefore = now `addRelTime` hours 1
+        settleBefore = now `addRelTime` days 1
+        meta = emptyMetadata
+      leg tid sender receiver amount instrumentId = AllocationSpecification with
+        settlement
+        transferLegId = tid
+        transferLeg = TransferLeg with sender; receiver; amount; instrumentId; meta = emptyMetadata
+  bondAlloc <- submit owner do
+    exerciseCmd bondCid Allocate with spec = leg "bond" owner pledgee 100.0 (jgb custodian bank)
+  cashAlloc <- submit pledgee do
+    exerciseCmd cashCid Allocate with spec = leg "cash" pledgee owner 9850.0 (jpy custodian bank)
+
+  -- 3. 代行者は2本の Allocation を interface で読める（observer）が、ロックしたトークンは見えないので開示を受け取る
+  allocs <- queryInterface @Allocation agent
+  length allocs === 2
+  Some b <- queryContractId owner bondAlloc
+  Some c <- queryContractId pledgee cashAlloc
+  Some d1 <- queryDisclosure owner b.lockedCid
+  Some d2 <- queryDisclosure pledgee c.lockedCid
+  pure Prepared with agreementCid; bondAlloc; cashAlloc; disclosures = [d1, d2]
+
+allocateDvpParties : Text -> Script DvpParties
+allocateDvpParties s = do
+  custodian <- allocateParty ("Custodian" <> s)
+  bank      <- allocateParty ("Bank" <> s)
+  owner     <- allocateParty ("Owner" <> s)
+  pledgee   <- allocateParty ("Pledgee" <> s)
+  agent     <- allocateParty ("Agent" <> s)
+  pure DvpParties with ..
+
+holdingsOf : Party -> Script [(Text, Decimal)]
+holdingsOf p = do
+  hs <- queryInterface @Holding p
+  pure [ (v.instrumentId.id, v.amount) | (_, Some v) <- hs ]
+
+-- 代行者が Settle を1回行使すると、国債と現金が1つのトランザクションで入れ替わる
+dvpFlow : Script ()
+dvpFlow = do
+  ps@DvpParties{..} <- allocateDvpParties "-d"
+  Prepared{..} <- prepareDvp ps
+  (rb, rc) <- submit agent do
+    exerciseCmd agreementCid Settle with
+      bondAllocation = toInterfaceContractId bondAlloc
+      cashAllocation = toInterfaceContractId cashAlloc
+  length rb.receiverHoldingCids === 1
+  length rc.receiverHoldingCids === 1
+  ownerHoldings <- holdingsOf owner
+  pledgeeHoldings <- holdingsOf pledgee
+  debug ("owner", ownerHoldings)
+  debug ("pledgee", pledgeeHoldings)
+  ownerHoldings === [("JPY", 9850.0)]
+  pledgeeHoldings === [("JGB-10Y", 100.0)]
+
+-- settleBefore を過ぎると実行できない（IDE 台帳で時刻を進める）
+settleAfterDeadline : Script ()
+settleAfterDeadline = do
+  ps@DvpParties{..} <- allocateDvpParties "-e"
+  Prepared{..} <- prepareDvp ps
+  passTime (days 2)
+  r <- trySubmit (actAs agent <> discloseMany disclosures) do
+    exerciseCmd agreementCid Settle with
+      bondAllocation = toInterfaceContractId bondAlloc
+      cashAllocation = toInterfaceContractId cashAlloc
+  case r of
+    Left (FailureStatusError f) -> debug f.message
+    _ -> abort ("想定外: " <> show r)
+
+-- 代行者だけで Allocation_ExecuteTransfer を行使すると、送り手と受け手の権限が足りない
+executorAlone : Script ()
+executorAlone = do
+  ps@DvpParties{..} <- allocateDvpParties "-a"
+  Prepared{..} <- prepareDvp ps
+  r <- trySubmit (actAs agent <> discloseMany disclosures) do
+    exerciseCmd (toInterfaceContractId @Allocation bondAlloc) Allocation_ExecuteTransfer with
+      extraArgs = ExtraArgs with context = emptyChoiceContext; meta = emptyMetadata
+  case r of
+    Left (AuthorizationError msg) -> debug msg
+    _ -> abort ("想定外: " <> show r)
+
+-- 決済の前に売り手が割り当てを取り下げると、トークンはロックが外れて戻り、Settle は失敗する
+withdrawBeforeSettle : Script ()
+withdrawBeforeSettle = do
+  ps@DvpParties{..} <- allocateDvpParties "-w"
+  Prepared{..} <- prepareDvp ps
+  _ <- submit owner do
+    exerciseCmd (toInterfaceContractId @Allocation bondAlloc) Allocation_Withdraw with
+      extraArgs = ExtraArgs with context = emptyChoiceContext; meta = emptyMetadata
+  holdingsOf owner >>= (=== [("JGB-10Y", 100.0)])
+  r <- trySubmit (actAs agent <> discloseMany disclosures) do
+    exerciseCmd agreementCid Settle with
+      bondAllocation = toInterfaceContractId bondAlloc
+      cashAllocation = toInterfaceContractId cashAlloc
+  case r of
+    Left (ContractNotFound {}) -> debug "ContractNotFound"
+    _ -> abort ("想定外: " <> show r)

@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch22/collateral-app
+$ api/request-pledge.sh PLEDGE-005 JGB-10Y 60.0; sleep 3
+CreatedEvent Collateral.Pledge:PledgeRequest 0029c097aea43a46c830… 
+[exit 0]

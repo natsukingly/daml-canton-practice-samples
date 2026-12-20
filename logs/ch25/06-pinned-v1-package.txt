@@ -1,0 +1,11 @@
+# cwd: book2-sample/ch25/collateral-app
+$ V1=10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+echo "# v1 を名指しして、v1 の項目だけで作る"
+api/create-pinned.sh $V1 PLEDGE-103
+echo "# v1 を名指しして、v2 で足した deadline を渡す"
+api/create-pinned.sh $V1 PLEDGE-104 2027-12-31T00:00:00Z
+# v1 を名指しして、v1 の項目だけで作る
+CreatedEvent package=10a0688ef52d Collateral.Pledge:PledgeRequest 00aabd93b6197798dbd4…
+# v1 を名指しして、v2 で足した deadline を渡す
+INVALID_ARGUMENT The submitted request has invalid arguments: Unexpected fields: deadline
+[exit 0]

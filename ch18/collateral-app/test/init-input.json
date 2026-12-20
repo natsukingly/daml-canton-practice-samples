@@ -1,0 +1,6 @@
+{
+  "holdings": [
+    { "instrumentId": "JGB-10Y", "amount": "80.0" },
+    { "instrumentId": "JGB-20Y", "amount": "300.0" }
+  ]
+}

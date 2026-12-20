@@ -1,0 +1,26 @@
+# cwd: book2-sample/ch14/collateral-app
+$ <book2-sample>/tools/sandbox-dars.sh
+$ dpm sandbox   # --dar なし
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+# ready まで 12 秒
+$ curl -s localhost:6864/v2/packages | jq ".packageIds | length"
+34
+$ curl -s -X POST localhost:6864/v2/dars -H "Content-Type: application/octet-stream" --data-binary @main/.daml/dist/collateral-app-main-0.0.1.dar
+{}
+[HTTP 200]
+$ curl -s localhost:6864/v2/packages | jq ".packageIds | length"; ... | grep 10a0688e
+37
+10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+$ curl -s localhost:6864/v2/packages/10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d/status
+{"packageStatus":"PACKAGE_STATUS_REGISTERED"}
+# 同じ DAR をもう一度入れる
+{}
+[HTTP 200]
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --script-name Init:initialize --ledger-host localhost --ledger-port 6865 --upload-dar true
+Init:initialize SUCCESS
+[dpm script exit 0]
+$ curl -s localhost:6864/v2/packages | jq ".packageIds | length"
+80
+# sandbox を SIGINT で停止（2 秒）
+[exit 0]

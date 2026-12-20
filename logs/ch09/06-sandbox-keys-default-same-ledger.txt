@@ -1,0 +1,12 @@
+# cwd: book2-sample/ch09/collateral-app（canton のログは scratchpad に出した）
+$ dpm sandbox  --dar keys/.daml/dist/collateral-app-keys-0.0.1.dar
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --script-name Test.KeysTest:duplicateKeys --ledger-host localhost --ledger-port 6865
+Test.KeysTest:duplicateKeys SUCCESS
+[dpm script exit ]
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --script-name Test.KeysTest:fetchAndLookup --ledger-host localhost --ledger-port 6865
+Test.KeysTest:fetchAndLookup FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,1220f2c6): The submitted request has invalid arguments: Party already exists: party Custodian-d4d95138::1220dce9b771... is already allocated on this node
+Daml stacktrace:
+allocateParty at 354c3f20ad69eb344be51e1c898ba04aaef51364f852814b27c9f3bddd2d8f02:Test.KeysTest:27)
+[dpm script exit ]

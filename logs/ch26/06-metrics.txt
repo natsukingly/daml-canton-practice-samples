@@ -1,0 +1,51 @@
+# cwd: book2-sample/ch26/collateral-app
+$ curl -s 127.0.0.1:9000/metrics | wc -l
+curl -s 127.0.0.1:9000/metrics | grep -E "^daml_health_status"
+echo "# メトリクス名の頭（daml_<ノードの種類>_…）ごとの件数（_bucket などの派生は除く）"
+curl -s 127.0.0.1:9000/metrics | grep -v "^#" | sed -e "s/[{ ].*//" -e "s/_\(bucket\|count\|sum\)$//" | sort -u | awk -F_ "{print \$1\"_\"\$2}" | sort | uniq -c
+echo "# コマンドの処理件数と所要時間・検証中の数"
+curl -s 127.0.0.1:9000/metrics | grep -E "^(daml_participant_api_commands_submissions_duration_seconds_count|daml_participant_api_commands_completion_duration_seconds_count|daml_participant_inflight_validation_requests|daml_participant_api_indexer_updates_total|daml_participant_api_indexer_updates)[{ ]" | cut -c1-220
+echo "# JVM のメモリ（ヒープの使用量）"
+curl -s 127.0.0.1:9000/metrics | grep -E "^jvm_memory_used_bytes\{.*heap" | head -3
+    6327
+daml_health_status{component="json_api",node="participant1",otel_scope_name="canton"} 1.0
+daml_health_status{component="json_api",node="participant2",otel_scope_name="canton"} 1.0
+daml_health_status{component="mediator1",node="mediator1",otel_scope_name="canton"} 1.0
+daml_health_status{component="participant1",node="participant1",otel_scope_name="canton"} 1.0
+daml_health_status{component="participant2",node="participant2",otel_scope_name="canton"} 1.0
+daml_health_status{component="sequencer1",node="sequencer1",otel_scope_name="canton"} 1.0
+# メトリクス名の頭（daml_<ノードの種類>_…）ごとの件数（_bucket などの派生は除く）
+   6 daml_db
+   3 daml_decryption
+  15 daml_grpc
+   1 daml_health
+   4 daml_mediator
+  59 daml_participant
+   1 daml_pruning
+ 160 daml_sequencer
+   3 daml_signing
+  13 db_client
+   3 jvm_buffer
+   3 jvm_class
+   3 jvm_cpu
+   2 jvm_file
+   3 jvm_gc
+   5 jvm_memory
+   2 jvm_system
+   1 jvm_thread
+   3 rpc_client
+   1 target_info
+# コマンドの処理件数と所要時間・検証中の数
+daml_participant_api_commands_completion_duration_seconds_count{completionType="success",component="participant",node="participant1",otel_scope_name="canton"} 4
+daml_participant_api_commands_completion_duration_seconds_count{completionType="success",component="participant",node="participant2",otel_scope_name="canton"} 3
+daml_participant_api_commands_submissions_duration_seconds_count{component="participant",node="participant1",otel_scope_name="canton"} 4
+daml_participant_api_commands_submissions_duration_seconds_count{component="participant",node="participant2",otel_scope_name="canton"} 3
+daml_participant_api_indexer_updates{component="participant",node="participant1",otel_scope_name="canton"} 44.0
+daml_participant_api_indexer_updates{component="participant",node="participant2",otel_scope_name="canton"} 39.0
+daml_participant_inflight_validation_requests{component="participant",node="participant1",otel_scope_name="canton"} 0.0
+daml_participant_inflight_validation_requests{component="participant",node="participant2",otel_scope_name="canton"} 0.0
+# JVM のメモリ（ヒープの使用量）
+jvm_memory_used_bytes{jvm_memory_pool_name="CodeHeap 'non-nmethods'",jvm_memory_type="non_heap",otel_scope_name="io.opentelemetry.runtime-telemetry",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="2.33.0-alpha"} 2971264.0
+jvm_memory_used_bytes{jvm_memory_pool_name="CodeHeap 'non-profiled nmethods'",jvm_memory_type="non_heap",otel_scope_name="io.opentelemetry.runtime-telemetry",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="2.33.0-alpha"} 1.6586368E7
+jvm_memory_used_bytes{jvm_memory_pool_name="CodeHeap 'profiled nmethods'",jvm_memory_type="non_heap",otel_scope_name="io.opentelemetry.runtime-telemetry",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="2.33.0-alpha"} 4.8205568E7
+[exit 0]

@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch24/collateral-app/test
+$ dpm script --ide-ledger --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.DvpTest:withdrawBeforeSettle 2>&1 | grep -v CoordinatedShutdown
+[DA.Internal.Prelude:557]: \"ContractNotFound\"
+Test.DvpTest:withdrawBeforeSettle SUCCESS
+[exit 0]

@@ -1,0 +1,53 @@
+# 変更: variants/ch07/owner-pledge-alone を ch07/collateral-app に上書きした複製で実行
+# 差分:
+--- ch07/collateral-app/./test/daml/Test/PledgeTest.daml	2026-12-12 15:07:29
++++ ./test/daml/Test/PledgeTest.daml	2026-12-12 15:08:02
+@@ -62,7 +62,7 @@
+       lock         = None
+ 
+   -- 保有者だけでは担保に入れられない（担保権者の権限が足りない）
+-  submitMustFail owner do
++  submit owner do
+     exerciseCmd assetCid Pledge with pledgee; pledgeId = "PLEDGE-001"
+ 
+   requestCid <- submit pledgee do
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    51:1-51:25
+Source:   Script: pledgeeSignatureRequired
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.PledgeTest:65:3:
+  0: exercise of Pledge in Collateral.Asset:Asset@d99151682368b55b68cfa0c45e056624b8c2bc1b84f318f2f4d604a57c2b99b8 at DA.Internal.Prelude:380:23
+     failed due to a missing authorization from 'Pledgee-9cefe94d'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.PledgeTest:56:15)
+  #0:0
+  │   disclosed to (since): 'Custodian-c812a76d' (0),
+                            'Owner-40b5f04b' (0)
+  └─> 'Custodian-c812a76d' and 'Owner-40b5f04b' create Collateral.Asset:Asset@d99151682368b55b68cfa0c45e056624b8c2bc1b84f318f2f4d604a57c2b99b8
+                                                with
+                                                  custodian = 'Custodian-c812a76d';
+                                                  owner = 'Owner-40b5f04b';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 4 passed
+Failed tests (passing tests omitted):
+daml/Test/PledgeTest.daml: 1 test failed: pledgeeSignatureRequired
+[dpm test exit 1]
+[exit 1]

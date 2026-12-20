@@ -1,0 +1,22 @@
+module Test.AssetTest where
+
+import Daml.Script
+import Collateral.Asset
+
+-- 保管機関が保有者の資産を1件作り、台帳に載ったことを確かめる
+issueAsset : Script ()
+issueAsset = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+
+  assetCid <- submit custodian do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+
+  found <- queryContractId custodian assetCid
+  case found of
+    Some asset -> assertMsg "数量が100であること" (asset.amount == 100.0)
+    None       -> abort "作った資産が見つからない"

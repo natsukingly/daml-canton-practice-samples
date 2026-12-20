@@ -1,0 +1,13 @@
+# cwd: ~/canton-book2/collateral-app に相当（DAR は book2-sample/ch14/collateral-app のもの。sandbox の作業ファイルは <scratchpad> に置いた）
+$ dpm sandbox --dar main/.daml/dist/collateral-app-main-0.0.1.dar   # 1つ目のターミナル
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm sandbox --dar main/.daml/dist/collateral-app-main-0.0.1.dar   # 1つ目を止めずに、別のターミナルでもう1つ起動
+# 出力のうち ERROR の行と終了コードだけを抜き出した（スタックトレースは省略）
+2026-12-13 14:55:01,182 [canton-env-ec-23] ERROR c.d.c.e.CantonNodeBootstrapImpl$SetupAdminApi:sequencer=sequencer1 - Attempting to run Stage Admin API failed with Failed to bind to address /127.0.0.1:6868
+2026-12-13 14:55:01,186 [canton-env-ec-23] ERROR c.d.c.s.s.SequencerNodeBootstrap:sequencer=sequencer1 - Fatal error occurred, crashing the node to recover from invalid state: startup of node sequencer1 failed
+[exit 117]
+$ （1つ目のターミナルで Ctrl+C。記録では java のプロセスに SIGINT を送った）
+# 停止まで 2 秒
+$ lsof -nP -iTCP:6865 -sTCP:LISTEN | wc -l
+       0

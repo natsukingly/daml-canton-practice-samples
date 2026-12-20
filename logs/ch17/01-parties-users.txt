@@ -1,0 +1,138 @@
+# cwd: book2-sample/ch17/collateral-app
+$ (cat node/parties.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ [36mcustodian[39m: [32mPartyId[39m = [32mCustodian::122078e36361...[39m
+
+@ [36mowner[39m: [32mPartyId[39m = [32mOwner::122078e36361...[39m
+
+@ [36mpledgee[39m: [32mPartyId[39m = [32mPledgee::1220e85f3851...[39m
+
+@ [36magent[39m: [32mPartyId[39m = [32mAgent::1220e85f3851...[39m
+
+@ [36mres4[39m: [32mSeq[39m[[32mPartyId[39m] = [33mList[39m(
+  [32mparticipant1::122078e36361...[39m,
+  [32mCustodian::122078e36361...[39m,
+  [32mOwner::122078e36361...[39m
+)
+
+@ [36mres5[39m: [32mSeq[39m[[32mPartyId[39m] = [33mList[39m(
+  [32mparticipant2::1220e85f3851...[39m,
+  [32mPledgee::1220e85f3851...[39m,
+  [32mAgent::1220e85f3851...[39m
+)
+
+@ [36mres6[39m: [32mSeq[39m[[32mListPartiesResult[39m] = [33mList[39m(
+  [33mListPartiesResult[39m(
+    partyResult = [32mPledgee::1220e85f3851...[39m,
+    participants = [33mList[39m(
+      [33mParticipantSynchronizers[39m(
+        participant = [32mPAR::participant2::1220e85f3851...[39m,
+        synchronizers = [33mList[39m(
+          [33mSynchronizerPermission[39m(
+            synchronizerId = [32mlocal::1220c5b6a809...[39m,
+            permission = Submission
+          )
+        )
+      )
+    )
+  )
+)
+
+@ [36mres7[39m: [32mUser[39m = [33mUser[39m(
+  id = [32m"custodian"[39m,
+  primaryParty = [33mSome[39m(
+    value = [32mCustodian::122078e36361...[39m
+  ),
+  isDeactivated = [32mfalse[39m,
+  annotations = [33mMap[39m(
+  ),
+  identityProviderId = [32m""[39m,
+  primaryPartyAuthentication = [32mfalse[39m
+)
+
+@ [36mres8[39m: [32mUser[39m = [33mUser[39m(
+  id = [32m"owner"[39m,
+  primaryParty = [33mSome[39m(
+    value = [32mOwner::122078e36361...[39m
+  ),
+  isDeactivated = [32mfalse[39m,
+  annotations = [33mMap[39m(
+  ),
+  identityProviderId = [32m""[39m,
+  primaryPartyAuthentication = [32mfalse[39m
+)
+
+@ [36mres9[39m: [32mUser[39m = [33mUser[39m(
+  id = [32m"pledgee"[39m,
+  primaryParty = [33mSome[39m(
+    value = [32mPledgee::1220e85f3851...[39m
+  ),
+  isDeactivated = [32mfalse[39m,
+  annotations = [33mMap[39m(
+  ),
+  identityProviderId = [32m""[39m,
+  primaryPartyAuthentication = [32mfalse[39m
+)
+
+@ [36mres10[39m: [32mUser[39m = [33mUser[39m(
+  id = [32m"agent"[39m,
+  primaryParty = [33mSome[39m(
+    value = [32mAgent::1220e85f3851...[39m
+  ),
+  isDeactivated = [32mfalse[39m,
+  annotations = [33mMap[39m(
+  ),
+  identityProviderId = [32m""[39m,
+  primaryPartyAuthentication = [32mfalse[39m
+)
+
+@ [36mres11[39m: [32mSeq[39m[([32mString[39m, [32mOption[39m[[32mPartyId[39m])] = [33mList[39m(
+  (
+    [32m"agent"[39m,
+    [33mSome[39m(
+      value = [32mAgent::1220e85f3851...[39m
+    )
+  ),
+  (
+    [32m"participant_admin"[39m,
+    [32mNone[39m
+  ),
+  (
+    [32m"pledgee"[39m,
+    [33mSome[39m(
+      value = [32mPledgee::1220e85f3851...[39m
+    )
+  )
+)
+
+@ [36mres12[39m: [32mUserRights[39m = [33mUserRights[39m(
+  actAs = [33mSet[39m(
+    [32mAgent::1220e85f3851...[39m
+  ),
+  readAs = [33mSet[39m(
+    [32mPledgee::1220e85f3851...[39m
+  ),
+  executeAs = [33mSet[39m(
+  ),
+  readAsAnyParty = [32mfalse[39m,
+  executeAsAnyParty = [32mfalse[39m,
+  actAsAnyParty = [32mfalse[39m,
+  participantAdmin = [32mfalse[39m,
+  identityProviderAdmin = [32mfalse[39m,
+  debitTrafficFrom = [33mSet[39m(
+  ),
+  debitTrafficFromAnyAccount = [32mfalse[39m
+)
+
+@ [34mBye![39m
+[exit 0]

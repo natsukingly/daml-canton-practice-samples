@@ -1,0 +1,9 @@
+# 13-ha-replication.txt の実行（2026-12-12 18:22〜18:23）の Canton ログ全文（<scratchpad>/b2s/ha.log）から、DB 接続の結果の行を抜き出した
+$ grep -E 'flyway_schema_history|Applied 31 migrations|connId=pool-wait - The operation' ha.log | cut -c1-330 | head -4
+2026-12-12 18:22:44,666 [canton-env-ec-36] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-12 18:22:44,696 [canton-env-ec-36] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-12 18:22:44,704 [canton-env-ec-36] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-12 18:22:45,159 [canton-env-ec-36] INFO  c.d.c.r.DbMigrations:participant=participant3 - Applied 31 migrations successfully
+$ grep -o 'Result: Outcome(Left(Failed to create connection: [^)]*' ha.log | sort | uniq -c
+  14 Result: Outcome(Left(Failed to create connection: org.postgresql.util.PSQLException: FATAL: sorry, too many clients already
+# 読み方: b2_ha_participant は存在し（スキーマ移行 31 件が成功）、その後の接続が PostgreSQL の接続数の上限（too many clients already）で失敗した。26.1 の4ノードの daemon が同じ PostgreSQL に接続したまま participant3 を起動していた

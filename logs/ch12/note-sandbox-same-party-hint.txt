@@ -1,0 +1,32 @@
+$ dpm sandbox  --dar collateral-app-main-0.0.1.dar
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:missingAuthorization --ledger-host localhost --ledger-port 6865
+[DA.Internal.Prelude:557]: Authorization failure: DAML_AUTHORIZATION_ERROR(8,fef323ab): Interpretation error: Error: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-9b3970be::1220571cf890f2551fe63673acddc1154095a104b61372af99c1c6b20995ff8d8df6,Pledgee-4f1df03a::1220571cf890f2551fe63673acddc1154095a104b61372af99c1c6b20995ff8d8df6, but only Owner-9b3970be::1220571cf890f2551fe63673acddc1154095a104b61372af99c1c6b20995ff8d8df6 were given
+Test.FailureTest:missingAuthorization SUCCESS
+[dpm script exit 0]
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:notController --ledger-host localhost --ledger-port 6865
+Test.FailureTest:notController FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,12200c85): The submitted request has invalid arguments: Party already exists: party Custodian-d4d95138::1220571cf890... is already allocated on this node
+Daml stacktrace:
+allocateParty at a9aa02f8a7491b5f37dd0c5e8795092864c85c82c951f481f512a59b630262f3:Test.Fixtures:18)
+[dpm script exit 1]
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:notVisible --ledger-host localhost --ledger-port 6865
+Test.FailureTest:notVisible FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,12200c85): The submitted request has invalid arguments: Party already exists: party Custodian-d4d95138::1220571cf890... is already allocated on this node
+Daml stacktrace:
+allocateParty at a9aa02f8a7491b5f37dd0c5e8795092864c85c82c951f481f512a59b630262f3:Test.Fixtures:18)
+[dpm script exit 1]
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:alreadyArchived --ledger-host localhost --ledger-port 6865
+Test.FailureTest:alreadyArchived FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,12200c85): The submitted request has invalid arguments: Party already exists: party Custodian-d4d95138::1220571cf890... is already allocated on this node
+Daml stacktrace:
+allocateParty at a9aa02f8a7491b5f37dd0c5e8795092864c85c82c951f481f512a59b630262f3:Test.Fixtures:18)
+[dpm script exit 1]
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:preconditionViolated --ledger-host localhost --ledger-port 6865
+Test.FailureTest:preconditionViolated FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,12200c85): The submitted request has invalid arguments: Party already exists: party Custodian-d4d95138::1220571cf890... is already allocated on this node
+Daml stacktrace:
+allocateParty at a9aa02f8a7491b5f37dd0c5e8795092864c85c82c951f481f512a59b630262f3:Test.Fixtures:18)
+[dpm script exit 1]
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:assertionInChoice --ledger-host localhost --ledger-port 6865
+Test.FailureTest:assertionInChoice FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,12200c85): The submitted request has invalid arguments: Party already exists: party Custodian-d4d95138::1220571cf890... is already allocated on this node
+Daml stacktrace:
+allocateParty at a9aa02f8a7491b5f37dd0c5e8795092864c85c82c951f481f512a59b630262f3:Test.Fixtures:18)
+[dpm script exit 1]

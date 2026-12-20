@@ -1,0 +1,134 @@
+# 変更: variants/ch05/split-too-much を ch05/collateral-app に上書きした複製で実行
+# 差分:
+--- ch05/collateral-app/./test/daml/Test/AssetTest.daml	2026-12-12 15:02:15
++++ ./test/daml/Test/AssetTest.daml	2026-12-12 15:04:59
+@@ -66,5 +66,6 @@
+     exerciseCmd mergedCid Split with splitAmount = 10.0
+ 
+   -- 元の数量以上は分割できない（choice の中の assertMsg で止まる）
+-  submitMustFail owner do
++  submit owner do
+     exerciseCmd mergedCid Split with splitAmount = 100.0
++  pure ()
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    34:1-34:18
+Source:   Script: splitMergeValuate
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.AssetTest:69:3:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: 分割する数量は0より大きく、元の数量より小さくする
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises Split on #3:3 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+    with
+      splitAmount = 100.0000000000
+  Sub-transactions:
+     0
+     └─> 'Owner-1df42503' exercises Split on #3:3 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+                          with
+                            splitAmount = 100.0000000000
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.AssetTest:38:15)
+  #0:0
+  │   consumed by: #2:0
+  │   referenced by #1:0, #2:0
+  │   disclosed to (since): 'Custodian-4f1df03a' (0),
+                            'Owner-1df42503' (0)
+  └─> 'Custodian-4f1df03a' and 'Owner-1df42503' create Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f
+                                                with
+                                                  custodian = 'Custodian-4f1df03a';
+                                                  owner = 'Owner-1df42503';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000
+  
+  TX 1 1970-01-01T00:00:00Z (Test.AssetTest:46:12)
+  #1:0
+  │   disclosed to (since): 'Custodian-4f1df03a' (1),
+                            'Owner-1df42503' (1)
+  └─> 'Owner-1df42503' exercises Valuate on #0:0 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+                       with
+                         price = 0.9800000000
+  
+  TX 2 1970-01-01T00:00:00Z (Test.AssetTest:53:21)
+  #2:0
+  │   disclosed to (since): 'Custodian-4f1df03a' (2),
+                            'Owner-1df42503' (2)
+  └─> 'Owner-1df42503' exercises Split on #0:0 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+                       with
+                         splitAmount = 30.0000000000
+      children:
+      #2:1
+      │   consumed by: #3:0
+      │   referenced by #3:0
+      │   disclosed to (since): 'Custodian-4f1df03a' (2),
+                                'Owner-1df42503' (2)
+      └─> 'Custodian-4f1df03a' and 'Owner-1df42503' create Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f
+                                                    with
+                                                      custodian = 'Custodian-4f1df03a';
+                                                      owner = 'Owner-1df42503';
+                                                      instrumentId = "JGB-10Y";
+                                                      amount = 30.0000000000
+      
+      #2:2
+      │   consumed by: #3:2
+      │   referenced by #3:1, #3:2
+      │   disclosed to (since): 'Custodian-4f1df03a' (2),
+                                'Owner-1df42503' (2)
+      └─> 'Custodian-4f1df03a' and 'Owner-1df42503' create Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f
+                                                    with
+                                                      custodian = 'Custodian-4f1df03a';
+                                                      owner = 'Owner-1df42503';
+                                                      instrumentId = "JGB-10Y";
+                                                      amount = 70.0000000000
+  
+  TX 3 1970-01-01T00:00:00Z (Test.AssetTest:59:16)
+  #3:0
+  │   disclosed to (since): 'Custodian-4f1df03a' (3),
+                            'Owner-1df42503' (3)
+  └─> 'Owner-1df42503' exercises Merge on #2:1 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+                       with
+                         otherCid = #2:2
+      children:
+      #3:1
+      │   disclosed to (since): 'Custodian-4f1df03a' (3),
+                                'Owner-1df42503' (3)
+      └─> 'Custodian-4f1df03a' and 'Owner-1df42503' fetch #2:2 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+      
+      #3:2
+      │   disclosed to (since): 'Custodian-4f1df03a' (3),
+                                'Owner-1df42503' (3)
+      └─> 'Custodian-4f1df03a' and 'Owner-1df42503' exercise Archive on #2:2 (Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f)
+      
+      #3:3
+      │   disclosed to (since): 'Custodian-4f1df03a' (3),
+                                'Owner-1df42503' (3)
+      └─> 'Custodian-4f1df03a' and 'Owner-1df42503' create Collateral.Asset:Asset@7592fa780269823c6ce44b7a84363f793a243ff62086c4d71a29ecb1842db50f
+                                                    with
+                                                      custodian = 'Custodian-4f1df03a';
+                                                      owner = 'Owner-1df42503';
+                                                      instrumentId = "JGB-10Y";
+                                                      amount = 100.0000000000
+  
+  TX 4 1970-01-01T00:00:00Z
+     mustFailAt actAs: {'Custodian-4f1df03a'} readAs:
+                                                {} (Test.AssetTest:65:3)[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 1 passed
+Failed tests (passing tests omitted):
+daml/Test/AssetTest.daml: 1 test failed: splitMergeValuate
+[dpm test exit 1]
+[exit 1]

@@ -1,0 +1,8 @@
+sdk-version: 3.8.0
+
+packages:
+- ./main
+- ./main-v2
+- ./keys
+- ./token
+- ./test

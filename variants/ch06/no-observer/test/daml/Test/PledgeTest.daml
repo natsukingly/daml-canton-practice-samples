@@ -1,0 +1,66 @@
+module Test.PledgeTest where
+
+import Daml.Script
+import DA.Optional (isNone)
+import Collateral.Asset
+
+-- 保有者が資産を担保に入れ、担保権者が担保から外す
+lockAndRelease : Script ()
+lockAndRelease = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+      lock         = None
+
+  -- 担保に入れる前は、担保権者からは見えない
+  before <- query @Asset pledgee
+  assertMsg "ロック前は担保権者から見えないこと" (null before)
+
+  lockedCid <- submit owner do
+    exerciseCmd assetCid Pledge with pledgee; pledgeId = "PLEDGE-001"
+
+  -- observer が無いので、ロック後も担保権者からは見えない
+  after <- query @Asset pledgee
+  assertMsg "ロック後も担保権者から見えないこと" (null after)
+
+  -- 担保権者が担保から外す
+  releasedCid <- submit pledgee do
+    exerciseCmd lockedCid Release with pledgee
+  released <- queryContractId owner releasedCid
+  assertMsg "外したあとはロックが無いこと" (fmap (.lock) released == Some None)
+
+  -- 外したあとは、担保権者からは再び見えない
+  gone <- queryContractId pledgee releasedCid
+  assertMsg "外したあとは担保権者から見えないこと" (isNone gone)
+
+-- observer は見えるだけで、署名はしていない。
+-- 保有者（signatory）は担保権者の同意なしに、担保中の資産をアーカイブできてしまう
+ownerCanArchiveLockedAsset : Script ()
+ownerCanArchiveLockedAsset = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd Asset with
+      custodian
+      owner
+      instrumentId = "JGB-10Y"
+      amount       = 100.0
+      lock         = None
+  lockedCid <- submit owner do
+    exerciseCmd assetCid Pledge with pledgee; pledgeId = "PLEDGE-001"
+
+  -- 保管機関と保有者がそろえば、担保権者に断りなく消せる
+  submit (actAs custodian <> actAs owner) do
+    archiveCmd lockedCid
+
+  remaining <- query @Asset pledgee
+  assertMsg "担保権者の手元から担保が消えていること" (null remaining)

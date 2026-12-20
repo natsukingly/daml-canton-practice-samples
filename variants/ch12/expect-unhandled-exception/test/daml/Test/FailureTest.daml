@@ -1,0 +1,92 @@
+module Test.FailureTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import DA.Text (isInfixOf)
+import Collateral.Asset
+import Collateral.Agent
+import Test.Fixtures
+
+-- 提出が失敗した理由を、種類の名前にする
+kindOf : SubmitError -> Text
+kindOf err = case err of
+  AuthorizationError _         -> "AuthorizationError"
+  ContractNotFound _ _         -> "ContractNotFound"
+  TemplatePreconditionViolated -> "TemplatePreconditionViolated"
+  UnhandledException _         -> "UnhandledException"
+  FailureStatusError _         -> "FailureStatusError"
+  UserError _                  -> "UserError"
+  _                            -> "Other"
+
+-- 失敗したこと、失敗の種類、メッセージに含まれる語を確かめる
+expectFailure : Text -> Text -> Either SubmitError a -> Script ()
+expectFailure expectedKind expectedText result = case result of
+  Right _  -> abort ("成功してしまった（期待した失敗: " <> expectedKind <> "）")
+  Left err -> do
+    debug err
+    kindOf err === expectedKind
+    assertMsg ("メッセージに「" <> expectedText <> "」が無い: " <> show err)
+      (expectedText `isInfixOf` show err)
+
+-- 権限の不足：担保権者の権限なしに担保に入れる
+missingAuthorization : Script ()
+missingAuthorization = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+  result <- trySubmit p.owner do
+    exerciseCmd assetCid Pledge with pledgee = p.pledgee; pledgeId = "PLEDGE-001"
+  expectFailure "AuthorizationError" "requires authorizers" result
+
+-- controller でない者の行使：保管機関が分割する
+notController : Script ()
+notController = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+  result <- trySubmit p.custodian do
+    exerciseCmd assetCid Split with splitAmount = 10.0
+  expectFailure "AuthorizationError" "requires authorizers" result
+
+-- 見えないコントラクト：代行者が readAs なしで担保を評価する
+notVisible : Script ()
+notVisible = script do
+  p <- allocateParties
+  assetCid  <- issueAsset p "JGB-10Y" 100.0
+  lockedCid <- pledgeAsset p "PLEDGE-001" assetCid
+  roleCid <- submit p.pledgee do
+    createCmd CollateralAgent with pledgee = p.pledgee; agent = p.agent
+  result <- trySubmit p.agent do
+    exerciseCmd roleCid AgentValuate with assetCid = lockedCid; price = 0.98
+  expectFailure "ContractNotFound" "NotVisible" result
+
+-- アーカイブ済みのコントラクト：分割したあとの元の資産をもう一度分割する
+alreadyArchived : Script ()
+alreadyArchived = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+  _ <- submit p.owner do
+    exerciseCmd assetCid Split with splitAmount = 30.0
+  result <- trySubmit p.owner do
+    exerciseCmd assetCid Split with splitAmount = 10.0
+  expectFailure "ContractNotFound" "NotActive" result
+
+-- ensure 違反：数量0の資産を作る
+preconditionViolated : Script ()
+preconditionViolated = script do
+  p <- allocateParties
+  result <- trySubmit (actAs p.custodian <> actAs p.owner) do
+    createCmd Asset with
+      custodian    = p.custodian
+      owner        = p.owner
+      instrumentId = "JGB-10Y"
+      amount       = 0.0
+      lock         = None
+  expectFailure "FailureStatusError" "PreconditionFailed" result
+
+-- choice の中の assertMsg：元の数量以上を分割する
+assertionInChoice : Script ()
+assertionInChoice = script do
+  p <- allocateParties
+  assetCid <- issueAsset p "JGB-10Y" 100.0
+  result <- trySubmit p.owner do
+    exerciseCmd assetCid Split with splitAmount = 100.0
+  expectFailure "UnhandledException" "AssertionFailed" result

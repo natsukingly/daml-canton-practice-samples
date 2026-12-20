@@ -1,0 +1,29 @@
+module Test.AssetTest where
+
+import Daml.Script
+import Collateral.Asset
+
+-- 保管機関と保有者の2者がそろって資産を作る
+issueAsset : Script ()
+issueAsset = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+
+  let asset = Asset with
+        custodian
+        owner
+        instrumentId = "JGB-10Y"
+        amount       = 100.0
+
+  -- 保管機関だけでは作れない（owner の同意が足りない）
+  submitMustFail custodian do
+    createCmd asset
+
+  -- 2者の権限をそろえて提出すると作れる
+  assetCid <- submit (actAs custodian <> actAs owner) do
+    createCmd asset
+
+  found <- queryContractId owner assetCid
+  case found of
+    Some a -> assertMsg "数量が100であること" (a.amount == 100.0)
+    None   -> abort "作った資産が保有者から見えない"

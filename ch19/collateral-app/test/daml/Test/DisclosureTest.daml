@@ -1,0 +1,49 @@
+module Test.DisclosureTest where
+
+import Daml.Script
+import DA.Assert ((===))
+import Collateral.Agent
+import Test.Fixtures
+
+-- 別の組織の代行者には readAs を渡せない。
+-- 担保権者がコントラクトを開示用に取り出して渡し（明示的開示）、代行者はそれを付けて提出する
+agentWithDisclosure : Script ()
+agentWithDisclosure = script do
+  p <- allocateParties
+  assetCid      <- issueAsset p "JGB-10Y" 100.0
+  lockedCid     <- pledgeAsset p "PLEDGE-001" assetCid
+  withdrawalCid <- requestWithdrawal p lockedCid
+  roleCid <- submit p.pledgee do
+    createCmd CollateralAgent with pledgee = p.pledgee; agent = p.agent
+
+  Some withdrawalDisclosure <- queryDisclosure p.pledgee withdrawalCid
+  Some lockedDisclosure     <- queryDisclosure p.pledgee lockedCid
+
+  value <- submit (actAs p.agent <> disclose lockedDisclosure) do
+    exerciseCmd roleCid AgentValuate with assetCid = lockedCid; price = 0.98
+  value === 98.0
+
+  releasedCid <- submit (actAs p.agent <> discloseMany [withdrawalDisclosure, lockedDisclosure]) do
+    exerciseCmd roleCid AgentApproveWithdrawal with requestCid = withdrawalCid
+  released <- queryContractId p.owner releasedCid
+  fmap (.lock) released === Some None
+
+-- 一度トランザクションの中で見た（divulge された）コントラクトでも、
+-- 次の提出で開示を付けなければ使えない
+divulgedIsNotEnough : Script ()
+divulgedIsNotEnough = script do
+  p <- allocateParties
+  assetCid  <- issueAsset p "JGB-10Y" 100.0
+  lockedCid <- pledgeAsset p "PLEDGE-001" assetCid
+  roleCid <- submit p.pledgee do
+    createCmd CollateralAgent with pledgee = p.pledgee; agent = p.agent
+  Some lockedDisclosure <- queryDisclosure p.pledgee lockedCid
+
+  _ <- submit (actAs p.agent <> disclose lockedDisclosure) do
+    exerciseCmd roleCid AgentValuate with assetCid = lockedCid; price = 0.98
+
+  visible <- queryContractId p.agent lockedCid
+  visible === None
+
+  submitMustFail p.agent do
+    exerciseCmd roleCid AgentValuate with assetCid = lockedCid; price = 0.98

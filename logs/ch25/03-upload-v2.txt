@@ -1,0 +1,34 @@
+# cwd: book2-sample/ch25/collateral-app
+$ (cat node/upload-v2.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+[34mCompiling <book2-sample>/ch25/collateral-app/(console)[39m
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ 
+@ [36mres0[39m: [32mMap[39m[[32mcom[39m.[32mdigitalasset[39m.[32mcanton[39m.[32mconsole[39m.[32mParticipantReference[39m, [32mString[39m] = [33mMap[39m(
+  [32mParticipant 'participant1'[39m -> [32m"56a8cd66310a14867d3288f6705909364800e3b7414aca5727d569a02d0bdc14"[39m,
+  [32mParticipant 'participant2'[39m -> [32m"56a8cd66310a14867d3288f6705909364800e3b7414aca5727d569a02d0bdc14"[39m
+)
+
+@ [36mres1[39m: [32mSeq[39m[[32mString[39m] = [33mList[39m(
+  [32m"10a0688ef52d 0.0.1"[39m,
+  [32m"56a8cd66310a 0.0.2"[39m
+)
+
+@ [36mres2[39m: [32mSeq[39m[[32mString[39m] = [33mList[39m(
+  [32m"10a0688ef52d validFrom=None validUntil=None"[39m,
+  [32m"56a8cd66310a validFrom=None validUntil=None"[39m,
+  [32m"10a0688ef52d validFrom=None validUntil=None"[39m,
+  [32m"56a8cd66310a validFrom=None validUntil=None"[39m
+)
+
+@ [34mBye![39m
+[exit 0]

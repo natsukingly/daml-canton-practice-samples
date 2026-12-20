@@ -1,0 +1,6 @@
+# cwd: book2-sample/ch20/collateral-app/clients/ts
+$ npx tsc; echo "[tsc exit $?]"; ls dist
+[tsc exit 0]
+ledger.js
+server.js
+[exit 0]

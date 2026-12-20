@@ -1,0 +1,30 @@
+# Daml のビルド成果物
+.daml/
+*.dar
+
+# Canton・PQS などの実行時に作られるもの
+log/
+*.log
+backup/
+*.dump
+api/out/
+subscriber.offset
+
+# Splice の配布物から取り出して置く DAR（第23章。同梱しない）
+token-dars/
+
+# Java（第19章以降）：ビルド成果物と dpm codegen-java の生成コード
+target/
+clients/java/src/main/java/com/example/collateral/
+clients/java/src/main/java/com/example/da/
+
+# TypeScript（第20章以降）：依存、ビルド成果物、dpm codegen-js の生成コード
+node_modules/
+dist/
+daml.js/
+
+# 配布物
+*.tgz
+*.tar.gz
+
+.DS_Store

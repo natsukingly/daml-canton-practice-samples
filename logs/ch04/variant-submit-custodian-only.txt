@@ -1,0 +1,48 @@
+# 変更: variants/ch04/submit-custodian-only を ch04/collateral-app に上書きした複製で実行
+# 差分:
+--- ch04/collateral-app/./test/daml/Test/AssetTest.daml	2026-12-12 15:00:44
++++ ./test/daml/Test/AssetTest.daml	2026-12-12 15:01:20
+@@ -16,7 +16,7 @@
+         amount       = 100.0
+ 
+   -- 保管機関だけでは作れない（owner の同意が足りない）
+-  submitMustFail custodian do
++  submit custodian do
+     createCmd asset
+ 
+   -- 2者の権限をそろえて提出すると作れる
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    8:1-8:11
+Source:   Script: issueAsset
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.AssetTest:19:3:
+  0: create of Collateral.Asset:Asset@3bac759fc5b4730b215fade8c98c40f63c90d17d42f62c1cf894f7fffa791add at DA.Internal.Prelude:380:23
+     failed due to a missing authorization from 'Owner-9b3970be'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Sub-transactions:
+     0
+     └─> 'Custodian-d4d95138' and 'Owner-9b3970be' create Collateral.Asset:Asset@3bac759fc5b4730b215fade8c98c40f63c90d17d42f62c1cf894f7fffa791add
+                                                   with
+                                                     custodian = 'Custodian-d4d95138';
+                                                     owner = 'Owner-9b3970be';
+                                                     instrumentId = "JGB-10Y";
+                                                     amount = 100.0000000000[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 0 passed
+Failed tests (passing tests omitted):
+daml/Test/AssetTest.daml: 1 test failed: issueAsset
+[dpm test exit 1]
+[exit 1]

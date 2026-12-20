@@ -1,0 +1,15 @@
+# cwd: book2-sample/ch26/collateral-app
+$ source api/env.sh
+echo "# バックアップの後に、保有者が担保の依頼に応じる（participant1 の DB はこの変更を知らない状態で戻すことになる）"
+api/accept-pledge.sh $(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest) $(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-10Y\"")
+api/counts.sh
+# バックアップの後に、保有者が担保の依頼に応じる（participant1 の DB はこの変更を知らない状態で戻すことになる）
+ArchivedEvent Collateral.Pledge:PledgeRequest 0089d056b59d41054418… 
+ArchivedEvent Collateral.Asset:Asset 006a4f4b120de4f2933a… 
+CreatedEvent Collateral.Asset:Asset 00f2b4bd7294b87fceaa… 
+participant1 ledger-end=43
+   2   Collateral.Asset:Asset
+participant2 ledger-end=38
+   1   Collateral.Agent:CollateralAgent
+   1   Collateral.Asset:Asset
+[exit 0]

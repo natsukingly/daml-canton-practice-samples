@@ -1,0 +1,7 @@
+# cwd: book2-sample/ch09/collateral-app
+$ dpm damlc inspect keys/.daml/dist/collateral-app-keys-0.0.1.dar | head -2; dpm damlc inspect main/.daml/dist/collateral-app-main-0.0.1.dar | head -2
+package d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e
+daml-lf 2.3
+package 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+daml-lf 2.3
+[exit 0]

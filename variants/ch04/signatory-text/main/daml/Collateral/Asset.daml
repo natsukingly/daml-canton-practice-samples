@@ -1,0 +1,13 @@
+module Collateral.Asset where
+
+-- 保管機関（custodian）が管理し、保有者（owner）が持つ資産。
+-- 担保に差し入れる国債などを想定する。
+template Asset
+  with
+    custodian    : Party    -- 保管機関
+    owner        : Party    -- 保有者
+    instrumentId : Text     -- 銘柄
+    amount       : Decimal  -- 数量
+  where
+    signatory custodian, instrumentId
+    ensure amount > 0.0

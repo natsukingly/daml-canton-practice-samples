@@ -1,0 +1,23 @@
+# HOME は 16-dpm-installer.txt と同じ一時ディレクトリ <dpm-home>。date: 2026-12-13 14:13
+$ dpm install 3.8.0
+resolving sdk version...
+resolved to 3.8.0
+Successfully installed SDK 3.8.0
+[exit 0]
+$ dpm version --active
+3.8.0
+[exit 0]
+$ dpm version --all | tail -8
+   3.6.4    (3.6)                                   
+   3.7.0                                            
+   3.7.1                                            
+   3.7.3                                            
+   3.7.4                                            
+   3.7.5                                            
+   3.7.6    (3.7, devnet, latest, mainnet, testnet) 
+ * 3.8.0                                            
+[exit 0]
+$ curl -sS https://get.digitalasset.com/install/latest; echo
+3.8.0
+
+[exit 0]

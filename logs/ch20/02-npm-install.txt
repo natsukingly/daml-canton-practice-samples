@@ -1,0 +1,21 @@
+# cwd: book2-sample/ch20/collateral-app/clients/ts
+$ npm install --no-audit --no-fund 2>&1 | tail -5; echo "[npm exit ${PIPESTATUS[0]}]"; npm ls --depth=1 2>/dev/null | head -20
+npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+
+added 11 packages in 1s
+[npm exit 0]
+collateral-ts-client@ <book2-sample>/ch20/collateral-app/clients/ts
+├─┬ @daml.js/collateral-app-main-0.0.1@3.8.0 -> ./daml.js/collateral-app-main-0.0.1
+│ ├── @daml.js/daml-prim-DA-Types-1.0.0@3.8.0 -> ./daml.js/daml-prim-DA-Types-1.0.0
+│ ├── @daml.js/ghc-stdlib-DA-Internal-Template-1.0.0@3.8.0 -> ./daml.js/ghc-stdlib-DA-Internal-Template-1.0.0
+│ ├── @daml/types@3.8.1 deduped
+│ └── @mojotech/json-type-validation@3.1.0
+├─┬ @daml/types@3.8.1
+│ ├── @mojotech/json-type-validation@3.1.0 deduped
+│ ├── @types/lodash@4.17.28
+│ └── lodash@4.18.1
+├─┬ @types/node@22.20.8
+│ └── undici-types@6.21.0
+└── typescript@5.9.3
+
+[exit 0]

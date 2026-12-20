@@ -1,0 +1,53 @@
+# cwd: book2-sample/ch22/collateral-app
+$ docker exec -i b2run-pqs-pg psql -U pqs -d pqs -e < pqs/history.sql
+select activated_at_offset, activated_at_ix, activation_type, payload->>'instrumentId' as instrument,
+       payload->>'amount' as amount, left(contract_id, 12) as cid
+from activations('collateral-app-main:Collateral.Asset:Asset') order by activated_at_offset;
+ activated_at_offset | activated_at_ix | activation_type | instrument |     amount     |     cid      
+---------------------+-----------------+-----------------+------------+----------------+--------------
+                  35 |               3 | create          | JGB-10Y    | 100.0000000000 | 007dc6bdd679
+                  38 |               4 | create          | JGB-5Y     | 50.0000000000  | 00fa0acd79e9
+                  44 |               6 | create          | JGB-10Y    | 100.0000000000 | 006af63b2d81
+                  57 |               8 | create          | JGB-10Y    | 100.0000000000 | 0015a0ed18d2
+                  62 |               9 | create          | JGB-2Y     | 80.0000000000  | 00c59403d6b0
+                  65 |              10 | create          | JGB-2Y     | 50.0000000000  | 002ab84461f7
+                  65 |              10 | create          | JGB-2Y     | 30.0000000000  | 00b60cd28359
+                  74 |              13 | create          | JGB-2Y     | 50.0000000000  | 0067cbcf3dc7
+                  80 |              15 | create          | JGB-2Y     | 50.0000000000  | 001127373268
+                  86 |              17 | create          | JGB-5Y     | 50.0000000000  | 00c9d20abdb1
+                  92 |              19 | create          | JGB-2Y     | 50.0000000000  | 00836a788876
+                 102 |              21 | create          | JGB-2Y     | 50.0000000000  | 00996499b97d
+(12 rows)
+
+select deactivated_at_offset, deactivation_type, left(contract_id, 12) as cid
+from deactivations('collateral-app-main:Collateral.Asset:Asset') order by deactivated_at_offset;
+ deactivated_at_offset | deactivation_type |     cid      
+-----------------------+-------------------+--------------
+                    44 | archive           | 007dc6bdd679
+                    57 | archive           | 006af63b2d81
+                    65 | archive           | 00c59403d6b0
+                    74 | archive           | 002ab84461f7
+                    80 | archive           | 0067cbcf3dc7
+                    86 | archive           | 00fa0acd79e9
+                    92 | archive           | 001127373268
+                   102 | archive           | 00836a788876
+(8 rows)
+
+select exercised_at_offset, choice, consuming, left(contract_id, 12) as cid, argument, result
+from exercises('collateral-app-main:Collateral.Asset:Asset:Pledge') order by exercised_at_offset;
+ exercised_at_offset | choice | consuming |     cid      |                                                        argument                                                        |                                                                    result                                                                    
+---------------------+--------+-----------+--------------+------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------
+                  44 | Pledge | t         | 007dc6bdd679 | {"pledgee": "Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce", "pledgeId": "PLEDGE-001"} | "006af63b2d81b7815188000cc25dc78a64334d57d876c8ad26eec1a6354ce72e3dca1212204b53fee5ea3402f71e1d992f83c9153f70f637aecbe8be6edcc0ec7f906bf4e9"
+                  74 | Pledge | t         | 002ab84461f7 | {"pledgee": "Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce", "pledgeId": "PLEDGE-002"} | "0067cbcf3dc793d8307e2eef09c86f14a8472a7a17cd42eb912542dc051fe5067dca121220eb8f00779e43b4f4bbf5737eb7e0dc550815e3bcea5125c2ac5380729a7a0286"
+                  86 | Pledge | t         | 00fa0acd79e9 | {"pledgee": "Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce", "pledgeId": "PLEDGE-003"} | "00c9d20abdb114a320d2cb94732ae18e27e59b659f484fb4b883c432a3eab791b1ca1212200d7632bf042a2b789f9dfdcd3670d52c1b4fc645324e05302ca2e74b434a6610"
+                  92 | Pledge | t         | 001127373268 | {"pledgee": "Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce", "pledgeId": "PLEDGE-004"} | "00836a7888766b6680edea001c6531a56ff5f0261d0892914b46446ee898d7378eca12122029007bb847a3f9f3a010a1b8ab5f7db69be2f1f7e9e2a12c33a27a430f1fc693"
+(4 rows)
+
+select * from summary_active();
+                    template_fqn                     | payload_type | count 
+-----------------------------------------------------+--------------+-------
+ collateral-app-main:Collateral.Asset:Asset          | template     |     4
+ collateral-app-main:Collateral.Pledge:PledgeRequest | template     |     1
+(2 rows)
+
+[exit 0]

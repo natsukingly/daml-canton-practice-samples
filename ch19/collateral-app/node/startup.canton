@@ -1,0 +1,9 @@
+// run モードで流す確認用スクリプト：起動 → synchronizer の作成 → 接続 → ping → 終了
+nodes.local.start()
+bootstrap.synchronizer_local()
+participant1.synchronizers.connect_local(sequencer1, alias = "collateral")
+participant2.synchronizers.connect_local(sequencer1, alias = "collateral")
+println("connected(p1): " + participant1.synchronizers.list_connected())
+println("ping p1 -> p2: " + participant1.health.ping(participant2))
+println("sequencer1: " + sequencer1.health.status)
+println("participant2: " + participant2.health.status)

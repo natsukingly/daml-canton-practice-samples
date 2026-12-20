@@ -1,0 +1,27 @@
+# cwd: book2-sample/ch17/collateral-app
+$ (cat node/acs.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ 
+@ defined [32mfunction[39m [36mshow[39m
+
+@ participant1: Asset JGB-10Y witnesses=Custodian,Owner
+participant1: Asset JGB-5Y witnesses=Custodian,Owner
+participant1: PledgeRequest JGB-10Y witnesses=Owner
+
+
+@ participant2: PledgeRequest JGB-10Y witnesses=Pledgee
+participant2: CollateralAgent - witnesses=Agent,Pledgee
+
+
+@ [34mBye![39m
+[exit 0]

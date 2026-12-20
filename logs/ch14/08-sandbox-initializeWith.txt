@@ -1,0 +1,13 @@
+# cwd: book2-sample/ch14/collateral-app
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --script-name Init:initializeWith --ledger-host localhost --ledger-port 6865 --input-file test/init-input.json --output-file <book2-sample>/logs/ch14/out/sandbox-initwith-result.json 2>&1 | grep -v CoordinatedShutdown; echo "[dpm script exit ${PIPESTATUS[0]}]"; cat <book2-sample>/logs/ch14/out/sandbox-initwith-result.json
+[dpm script exit 0]
+{
+  "pledgee": "Pledgee::1220dd031adb358571000914aac31eb06e9d87810d9ca1465840e8c524de7e911447",
+  "assets": ["000c703ad075d16c674a2f8f99c827f842c835f528fff6670dd58c9fe3eaa46db6ca121220b793db4318eafc86ec93cc38b228c5583015757113550f1bdf52c3c66dde1ca3", "009471ccd2e92278a79b7a542c820362b085fc07f328493e0a9283599294fcf42cca121220ef433d8f8ef01d9bfd05c909ebe5d19f98dfca9268ff679537624ab8c1e5ce47"],
+  "agent": "Agent::1220dd031adb358571000914aac31eb06e9d87810d9ca1465840e8c524de7e911447",
+  "requestCid": "004caab99dedf3afc66e66987315215da8ca5c9b518340c9b6c82c6a12387e8f7bca12122049098dec6460c0d704b03210096d2711dc596311e012343fb844edf284f84d6e",
+  "custodian": "Custodian::1220dd031adb358571000914aac31eb06e9d87810d9ca1465840e8c524de7e911447",
+  "agentRole": "00eb0a8d9d1cd0fca1a231abc48a57c74d4b5772aae8e09bbad890230efd35b96bca121220ee31b28fd1da2e4140a77dd7df53f244622207886de4441e438660a64b21221c",
+  "owner": "Owner::1220dd031adb358571000914aac31eb06e9d87810d9ca1465840e8c524de7e911447"
+}
+[exit 0]

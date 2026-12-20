@@ -1,0 +1,44 @@
+# 変更: variants/ch25/signatory-change-runtime を ch25/collateral-app に上書きした複製で実行
+# 差分:
+--- ch25/collateral-app/./multi-package.yaml	2026-12-12 18:06:54
++++ ./multi-package.yaml	2026-12-12 18:15:47
+@@ -3,6 +3,7 @@
+ packages:
+ - ./main
+ - ./main-v2
++- ./main-v3
+ - ./keys
+ - ./token
+ - ./test
+# cwd: collateral-app/.
+$ <book2-sample>/tools/signatory-runtime.sh
+$ cd main-v3 && dpm build
+Created .daml/dist/collateral-app-main-0.0.2.dar
+Severity: DsWarning
+warning while type checking template Collateral.Pledge.PledgeRequest signatories:
+  The upgraded template PledgeRequest has changed the definition of its signatories.
+Created .daml/dist/collateral-app-main-0.0.3.dar
+$ canton -c node/remote.conf --no-tty  # participants.all.dars.upload("main-v3/.daml/dist/collateral-app-main-0.0.3.dar")
+@ res0: Map[com.digitalasset.canton.console.ParticipantReference, String] = Map(
+  Participant 'participant1' -> "bbbb2af877022437590eff08aab16130bf096f80b4cda2dc9d8a5d79bc2feac5",
+  Participant 'participant2' -> "bbbb2af877022437590eff08aab16130bf096f80b4cda2dc9d8a5d79bc2feac5"
+)
+$ api/pledge-requests.sh
+{"package":"56a8cd66310a","representativePackageId":"56a8cd66310a","contractId":"0033b8f7e2ecaa46ec2a","createArgument":{"pledgeId":"PLEDGE-101","instrumentId":"JGB-10Y","minAmount":"10.0000000000","deadline":"2026-01-01T00:00:00Z"}}
+{"package":"56a8cd66310a","representativePackageId":"56a8cd66310a","contractId":"00a0e663ce84b2ff8a08","createArgument":{"pledgeId":"PLEDGE-102","instrumentId":"JGB-2Y","minAmount":"10.0000000000","deadline":"2027-12-31T00:00:00Z"}}
+{"package":"10a0688ef52d","representativePackageId":"10a0688ef52d","contractId":"00aabd93b6197798dbd4","createArgument":{"pledgeId":"PLEDGE-103","instrumentId":"JGB-2Y","minAmount":"10.0000000000"}}
+# v2 で作られた依頼（PLEDGE-102）を、パッケージ名で RejectPledge する（v3 が選ばれる）
+INTERPRETATION_UPGRADE_ERROR_VALIDATION_FAILED INTERPRETATION_UPGRADE_ERROR_VALIDATION_FAILED(8,48aaa601): Interpretation error: Error: Validation fails when trying to upgrade the contract 00a0e663ce84b2ff8a08d4c0966f85c44c1bccd48bf68b920da53727fbee63bbb2ca1212201c07510e05ae71cfbb4ba063e644492053d192db5d133806103349f2112590e4 from Collateral.Pledge:PledgeRequest@56a8cd66 to Collateral.Pledge:PledgeRequest@bbbb2af8
+Verify that neither the signatories, nor the observers, nor the contract key, nor the key's maintainers, nor the package name have changed
+original package name is collateral-app-main
+original signator...
+# v1 で作られた依頼（PLEDGE-103）を、パッケージ名で RejectPledge する
+INTERPRETATION_UPGRADE_ERROR_VALIDATION_FAILED INTERPRETATION_UPGRADE_ERROR_VALIDATION_FAILED(8,73d84017): Interpretation error: Error: Validation fails when trying to upgrade the contract 00aabd93b6197798dbd4d67156ac26ea98d4978176ff837724a68419ee4a1a397fca12122067a8c11023e26c2ba22a27241d4721b1eb6999ec6fea570a05fdb6d5e1a7861f from Collateral.Pledge:PledgeRequest@10a0688e to Collateral.Pledge:PledgeRequest@bbbb2af8
+Verify that neither the signatories, nor the observers, nor the contract key, nor the key's maintainers, nor the package name have changed
+original package name is collateral-app-main
+original signator...
+# PLEDGE-102 を、v2 のパッケージ ID を名指しして RejectPledge する
+ArchivedEvent package=56a8cd66310a Collateral.Pledge:PledgeRequest
+# 新しい依頼を、パッケージ名で担保権者だけで作る（v3 では保有者も signatory）
+DAML_AUTHORIZATION_ERROR Interpretation error: Error: node NodeId(0) (bbbb2af877022437590eff08aab16130bf096f80b4cda2dc9d8a5d79bc2feac5:Collateral.Pledge:PledgeRequest) requires authorizers Owner::122078e36361dcbd74139ea6ef10f020776de4cbd09e166dcc94a8b20d93d500b45c,Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce, but only Pledgee::1220e85f385188a53ecb3af9b3a83e0583c3c2074c5872c28f178b7673932b375bce were given
+[exit 0]

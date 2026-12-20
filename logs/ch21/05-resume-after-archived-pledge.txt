@@ -1,0 +1,70 @@
+# 2026-12-13。cwd: <scratchpad>/c21/collateral-app（ch21/collateral-app の複製。daemon を新しく起動し、第16章の dars.sc・第17章の parties.sc・NodeInit:initializeOnNodes を流した台帳）
+# 購読を止めている間に、担保に入った資産が作られてアーカイブされた場合の再開。前半は修正前の Subscriber（評価の拒否を購読の障害として扱う）、後半は修正後（評価の拒否を記録して次へ進む）
+$ eval "$(node/parties.sh)"; export PLEDGEE AGENT; source api/env.sh
+$ (cd clients/java && rm -f subscriber.offset && mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="5" 2>&1 | grep -v SLF4J)
+snapshot at offset 33
+  active PledgeRequest 00cd562c18678707… JGB-10Y
+  active CollateralAgent 004c0e18f77eb361… 
+stop. saved offset 33
+$ api/request-pledge.sh PLEDGE-009 JGB-5Y 50.0
+CreatedEvent Collateral.Pledge:PledgeRequest 009321710fb68fb2922a… 
+$ REQ=$(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest ".pledgeId == \"PLEDGE-009\""); A=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-5Y\" and .lock == null"); api/accept-pledge.sh $REQ $A
+ArchivedEvent Collateral.Pledge:PledgeRequest 009321710fb68fb2922a… 
+ArchivedEvent Collateral.Asset:Asset 00e67c0ac011f559602c… 
+CreatedEvent Collateral.Asset:Asset 00ce10c6037ec9fd622f… 
+$ L=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-5Y\" and .lock != null"); api/request-withdrawal.sh $L
+CreatedEvent Collateral.Pledge:WithdrawalRequest 003b570fa118b720fe1a… 
+$ W=$(api/cid.sh $P2 $PLEDGEE Collateral.Pledge:WithdrawalRequest); api/approve-withdrawal.sh $W
+ArchivedEvent Collateral.Pledge:WithdrawalRequest 003b570fa118b720fe1a… 
+ArchivedEvent Collateral.Asset:Asset 00ce10c6037ec9fd622f… 
+# --- 修正前の Subscriber で再開（10 秒）
+$ cd clients/java && mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="10" 2>&1 | grep -v SLF4J; cat subscriber.offset
+resume from saved offset 33
+update offset 34 (1 events)
+  created  PledgeRequest 009321710fb68fb2… JGB-5Y
+update offset 37 (2 events)
+  archived PledgeRequest 009321710fb68fb2…
+  created  Asset 00ce10c6037ec9fd… JGB-5Y
+stream failed: NOT_FOUND → retry from offset 34
+update offset 37 (2 events)
+  archived PledgeRequest 009321710fb68fb2…
+  created  Asset 00ce10c6037ec9fd… JGB-5Y
+stream failed: NOT_FOUND → retry from offset 34
+update offset 37 (2 events)
+  archived PledgeRequest 009321710fb68fb2…
+  created  Asset 00ce10c6037ec9fd… JGB-5Y
+stream failed: NOT_FOUND → retry from offset 34
+update offset 37 (2 events)
+  archived PledgeRequest 009321710fb68fb2…
+  created  Asset 00ce10c6037ec9fd… JGB-5Y
+stream failed: NOT_FOUND → retry from offset 34
+update offset 37 (2 events)
+  archived PledgeRequest 009321710fb68fb2…
+  created  Asset 00ce10c6037ec9fd… JGB-5Y
+stream failed: NOT_FOUND → retry from offset 34
+stop. saved offset 34
+34
+# --- 修正後の Subscriber（mvn -B -q compile の後）で再開（8 秒）
+$ mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="8" 2>&1 | grep -v SLF4J; cat subscriber.offset
+resume from saved offset 34
+update offset 37 (2 events)
+  archived PledgeRequest 009321710fb68fb2…
+  created  Asset 00ce10c6037ec9fd… JGB-5Y
+  → AgentValuate skipped: NOT_FOUND CONTRACT_NOT_FOUND
+update offset 40 (1 events)
+  created  WithdrawalRequest 003b570fa118b720… 
+update offset 42 (2 events)
+  archived WithdrawalRequest 003b570fa118b720…
+  archived Asset 00ce10c6037ec9fd…
+stop. saved offset 42
+42
+# --- 修正後の Subscriber を動かしたまま差し入れる（25 秒）。評価が通る経路は変わらない
+$ (cd clients/java && mvn -B -q exec:java -Dexec.mainClass=com.example.client.Subscriber -Dexec.args="25" > ../api/out/live.log 2>&1 &); sleep 8; api/request-pledge.sh PLEDGE-010 JGB-10Y 50.0; sleep 2; （依頼と JGB-10Y の資産の ID を api/cid.sh で引いて）api/accept-pledge.sh $REQ $A; sleep 20; grep -v SLF4J api/out/live.log
+resume from saved offset 42
+update offset 47 (1 events)
+  created  PledgeRequest 004b21833e0ab30b… JGB-10Y
+update offset 50 (2 events)
+  archived PledgeRequest 004b21833e0ab30b…
+  created  Asset 0024795acdbd1d6e… JGB-10Y
+  → AgentValuate 100.0000000000 x 99.0 = 9900.0000000000
+stop. saved offset 50

@@ -1,0 +1,25 @@
+# 変更: variants/ch25/key-removal を ch25/collateral-app に上書きした複製で実行
+# 差分:
+--- ch25/collateral-app/./multi-package.yaml	2026-12-12 18:06:54
++++ ./multi-package.yaml	2026-12-12 18:13:59
+@@ -4,5 +4,6 @@
+ - ./main
+ - ./main-v2
+ - ./keys
++- ./keys-v2
+ - ./token
+ - ./test
+# cwd: collateral-app/.
+$ (cd keys && dpm build > <scratchpad>/b2s/k1.txt 2>&1); cd keys-v2 && dpm build 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' | grep -E '(Severity|error type checking|warning while|The upgraded|key|ERROR: Creation)'; echo "[dpm build exit ${PIPESTATUS[0]}]"
+Running multi-package build of collateral-app-keys.
+<複製>/collateral-app/keys is unchanged.
+Building <複製>/collateral-app/keys-v2
+Compiling collateral-app-keys to a DAR.
+  <複製>/collateral-app/keys-v2/daml/Keys/Account.daml
+Severity: DsError
+error type checking template Keys.Account.CollateralAccount key:
+  The upgraded template CollateralAccount cannot remove its key.
+ERROR: Creation of DAR file failed.
+* Depends on: BuildMulti; <複製>/collateral-app/keys-v2
+[dpm build exit 1]
+[exit 0]

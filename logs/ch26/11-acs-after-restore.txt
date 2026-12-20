@@ -1,0 +1,14 @@
+# cwd: book2-sample/ch26/collateral-app
+$ echo "# バックアップは ledger-end 40（依頼が残っている時点）。その後 43 まで進めてから participant1 だけを戻した"
+api/counts.sh
+source api/env.sh; api/acs.sh $P1 $OWNER
+# バックアップは ledger-end 40（依頼が残っている時点）。その後 43 まで進めてから participant1 だけを戻した
+participant1 ledger-end=53
+   2   Collateral.Asset:Asset
+participant2 ledger-end=47
+   1   Collateral.Agent:CollateralAgent
+   1   Collateral.Asset:Asset
+ledger-end: 53
+Collateral.Asset:Asset 0001afa298ef0fd1bd7f… {"instrumentId":"JGB-5Y","amount":"50.0000000000"}
+Collateral.Asset:Asset 00f2b4bd7294b87fceaa… {"instrumentId":"JGB-10Y","amount":"100.0000000000","lock":{"pledgee":"Pledgee::12202a140acbb8a2835d4a7d9e0bac48f8e9e4f963d3ea5d274278a7eeb45d787668","pledgeId":"PLEDGE-001"}}
+[exit 0]

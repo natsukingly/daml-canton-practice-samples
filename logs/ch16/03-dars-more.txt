@@ -1,0 +1,70 @@
+# cwd: book2-sample/ch16/collateral-app
+$ (cat node/dars-more.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ [36mres0[39m: [32mInt[39m = [32m37[39m
+
+@ [36mres1[39m: [32mSeq[39m[[32mString[39m] = [33mList[39m(
+  [32m"canton-builtin-admin-workflow-acs-replication-alpha"[39m,
+  [32m"canton-builtin-admin-workflow-ping"[39m,
+  [32m"collateral-app-main"[39m,
+  [32m"daml-prim"[39m,
+  [32m"daml-prim-DA-Exception-ArithmeticError"[39m,
+  [32m"daml-prim-DA-Exception-AssertionFailed"[39m,
+  [32m"daml-prim-DA-Exception-GeneralError"[39m,
+  [32m"daml-prim-DA-Exception-PreconditionFailed"[39m,
+  [32m"daml-prim-DA-Internal-Erased"[39m,
+  [32m"daml-prim-DA-Internal-NatSyn"[39m,
+  [32m"daml-prim-DA-Internal-PromotedText"[39m,
+  [32m"daml-prim-DA-Types"[39m,
+  [32m"daml-prim-GHC-Prim"[39m,
+  [32m"daml-prim-GHC-Stack-Types"[39m,
+  [32m"daml-prim-GHC-Tuple"[39m,
+  [32m"daml-prim-GHC-Types"[39m,
+  [32m"daml-stdlib"[39m,
+  [32m"daml-stdlib-DA-Action-State-Type"[39m,
+  [32m"daml-stdlib-DA-Date-Types"[39m,
+  [32m"daml-stdlib-DA-Internal-Down"[39m,
+  [32m"daml-stdlib-DA-Internal-Fail-Types"[39m,
+  [32m"daml-stdlib-DA-Internal-Interface-AnyView-Types"[39m,
+  [32m"daml-stdlib-DA-Logic-Types"[39m,
+  [32m"daml-stdlib-DA-Monoid-Types"[39m,
+  [32m"daml-stdlib-DA-NonEmpty-Types"[39m,
+  [32m"daml-stdlib-DA-Random-Types"[39m,
+  [32m"daml-stdlib-DA-Semigroup-Types"[39m,
+  [32m"daml-stdlib-DA-Set-Types"[39m,
+  [32m"daml-stdlib-DA-Stack-Types"[39m,
+  [32m"daml-stdlib-DA-Time-Types"[39m,
+  [32m"daml-stdlib-DA-Validation-Types"[39m,
+  [32m"ghc-stdlib-DA-Internal-Any"[39m,
+  [32m"ghc-stdlib-DA-Internal-Template"[39m
+)
+
+@ [36mres2[39m: [32mString[39m = [32m"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d"[39m
+
+@ [36mres3[39m: [32mInt[39m = [32m1[39m
+
+@ Error: method dars not found; are you looking for one of the following?
+  $participant.dars
+  $participant.dars.download
+  $participant.dars.get_contents
+  $participant.dars.help
+  $participant.dars.list
+  $participant.dars.upload
+  $participant.dars.upload_many
+  $participant.dars.validate
+  $participant.dars.vetting
+  $participant.dars.vetting.disable
+
+
+@ [34mBye![39m
+[exit 0]

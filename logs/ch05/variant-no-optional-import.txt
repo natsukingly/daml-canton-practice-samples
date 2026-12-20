@@ -1,0 +1,72 @@
+# 変更: variants/ch05/no-optional-import を ch05/collateral-app に上書きした複製で実行
+# 差分:
+--- ch05/collateral-app/./test/daml/Test/AssetTest.daml	2026-12-12 15:02:15
++++ ./test/daml/Test/AssetTest.daml	2026-12-12 15:02:34
+@@ -1,7 +1,6 @@
+ module Test.AssetTest where
+ 
+ import Daml.Script
+-import DA.Optional (isNone, isSome)
+ import Collateral.Asset
+ 
+ -- 保管機関と保有者の2者がそろって資産を作る
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+daml/Test/AssetTest.daml:49:35: error:
+daml/Test/AssetTest.daml:55:38: error:
+ERROR: Creation of DAR file failed.
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc
+[dpm build exit 1]
+----- dpm build の出力全文 -----
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <複製>/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <複製>/collateral-app.
+
+2026-12-12 06:02:34.69 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/main
+
+2026-12-12 06:02:36.31 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+
+2026-12-12 06:02:37.27 [INFO]  [build] 
+Created .daml/dist/collateral-app-main-0.0.1.dar
+
+2026-12-12 06:02:37.29 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/test
+
+2026-12-12 06:02:48.42 [INFO]  [build] 
+Compiling collateral-app-test to a DAR.
+File:    
+  <複製>/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    49:35-49:41
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:49:35: error:
+    Variable not in scope: isSome : Optional Asset -> Bool[0m
+File:    
+  <複製>/collateral-app/test/daml/Test/AssetTest.daml
+Hidden:   no
+Range:    55:38-55:44
+Source:   typecheck
+Severity: DsError
+Message: 
+[0;91mdaml/Test/AssetTest.daml:55:38: error:
+    Variable not in scope: isNone : Optional Asset -> Bool[0m
+ERROR: Creation of DAR file failed.
+File:    
+  <複製>/collateral-app/test
+Hidden:   no
+Range:    1:1-2:1
+Source:   compiler
+Severity: DsError
+Message: 
+[0;91mFailed to build package at <複製>/collateral-app/test.
+CallStack (from HasCallStack):
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc[0m
+damlc: Error when running Shake build system:
+BadDependency "BuildMulti"
+
+[exit 1]

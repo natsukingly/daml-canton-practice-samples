@@ -1,0 +1,10 @@
+# cwd: book2-sample/ch25/collateral-app
+$ dpm upgrade-check --both main/.daml/dist/collateral-app-main-0.0.1.dar main-v2/.daml/dist/collateral-app-main-0.0.2.dar 2>&1 | grep -v -E "DEBUG|lineage of package-name (daml-|ghc-)" | sed -e "s/^[0-9:.]* \[main\] //"; echo "[upgrade-check exit ${PIPESTATUS[0]}]"
+# 参考: DEBUG 行（パッケージの一覧）と、daml-prim／daml-stdlib の検査の行は grep で省いた
+dpm damlc inspect-dar --json main-v2/.daml/dist/collateral-app-main-0.0.2.dar | jq -r .main_package_id
+INFO com.digitalasset.canton.platform.apiserver.services.admin.PackageUpgradeValidator -- Typechecking upgrades for lineage of package-name collateral-app-main.
+INFO com.digitalasset.canton.platform.apiserver.services.admin.PackageUpgradeValidator -- Package 56a8cd66310a14867d3288f6705909364800e3b7414aca5727d569a02d0bdc14 (collateral-app-main v0.0.2) claims to upgrade package 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d (collateral-app-main v0.0.1)
+INFO com.digitalasset.canton.platform.apiserver.services.admin.PackageUpgradeValidator -- Typechecking upgrades for lineage of package-name collateral-app-main succeeded.
+[upgrade-check exit 0]
+56a8cd66310a14867d3288f6705909364800e3b7414aca5727d569a02d0bdc14
+[exit 0]

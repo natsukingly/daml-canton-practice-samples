@@ -1,0 +1,38 @@
+# cwd: book2-sample/ch06/collateral-app
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+ERROR: Creation of DAR file failed.
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc
+[dpm build exit 1]
+----- dpm build の出力全文 -----
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <book2-sample>/ch06/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <book2-sample>/ch06/collateral-app.
+
+2026-12-12 06:05:45.39 [INFO]  [multi-package build] 
+Building <book2-sample>/ch06/collateral-app/main
+
+2026-12-12 06:05:47.11 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+File:    
+  <book2-sample>/ch06/collateral-app/main/daml/Collateral/Asset.daml
+Hidden:   no
+Range:    1:1-2:1
+Source:   Daml-LF typechecker
+Severity: DsError
+Message: 
+[0;91mname collision between choice Collateral.Asset:Asset.Lock and field Collateral.Asset:Asset.lock[0m
+ERROR: Creation of DAR file failed.
+File:    
+  <book2-sample>/ch06/collateral-app/main
+Hidden:   no
+Range:    1:1-2:1
+Source:   compiler
+Severity: DsError
+Message: 
+[0;91mFailed to build package at <book2-sample>/ch06/collateral-app/main.
+CallStack (from HasCallStack):
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc[0m
+damlc: Error when running Shake build system:
+BadDependency "BuildMulti"
+
+[exit 1]

@@ -1,0 +1,28 @@
+# 2026-12-13。cwd: <scratchpad>/c21/collateral-app（新しく起動した daemon に第16章の dars.sc・第17章の parties.sc・NodeInit:initializeOnNodes を流した台帳）。clients/ts は 20.4 の server.ts に escapeHtml を足したもの（npx tsc は終了コード 0）
+$ eval "$(node/parties.sh)"; export OWNER; source api/env.sh
+(cd clients/ts && node dist/server.js > ../../api/out/server.log 2>&1 &) ; sleep 2; tail -1 api/out/server.log
+echo "--- curl /"; curl -s 127.0.0.1:8080/
+listening on http://127.0.0.1:8080 (templateId #collateral-app-main:Collateral.Asset:Asset)
+--- curl /
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>保有資産</title>
+<h1>保有資産（Owner）</h1>
+<table><tr><th>銘柄</th><th>数量</th><th>担保</th></tr>
+<tr><td>JGB-10Y</td><td>100.0000000000</td><td>-</td></tr>
+<tr><td>JGB-5Y</td><td>50.0000000000</td><td>-</td></tr>
+</table></html>
+# 担保の番号に HTML のタグを含む依頼を作り（api/request-pledge-raw.sh は request-pledge.sh の commandId だけを固定の接頭辞にしたもの）、保有者が JGB-10Y で応じてから、もう一度表を取る
+$ api/request-pledge-raw.sh "<b>PLEDGE-X</b>" JGB-10Y 50.0
+CreatedEvent Collateral.Pledge:PledgeRequest 00fa89455a350af5d5c4… 
+$ REQ=$(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest ".pledgeId == \"<b>PLEDGE-X</b>\""); A=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-10Y\" and .lock == null"); api/accept-pledge.sh $REQ $A
+ArchivedEvent Collateral.Pledge:PledgeRequest 00fa89455a350af5d5c4… 
+ArchivedEvent Collateral.Asset:Asset 00f43408cd785ea7a88c… 
+CreatedEvent Collateral.Asset:Asset 00bd3034500ca133efc3… 
+$ curl -s 127.0.0.1:8080/
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>保有資産</title>
+<h1>保有資産（Owner）</h1>
+<table><tr><th>銘柄</th><th>数量</th><th>担保</th></tr>
+<tr><td>JGB-5Y</td><td>50.0000000000</td><td>-</td></tr>
+<tr><td>JGB-10Y</td><td>100.0000000000</td><td>担保中（&lt;b&gt;PLEDGE-X&lt;/b&gt;）</td></tr>
+</table></html>
+$ kill <サーバの pid>
+# サーバを止めた

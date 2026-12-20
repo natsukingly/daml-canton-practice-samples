@@ -1,0 +1,38 @@
+# cwd: book2-sample/ch24/collateral-app
+$ node/make-dvp-config.sh && jq -c ".party_participants | to_entries[] | {party: (.key | split(\"::\")[0]), participant: .value}" node/participants-dvp.json
+cd test && dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name NodeDvp:dvpOnNodes --participant-config ../node/participants-dvp.json --input-file ../node/parties-dvp.json --output-file ../node/dvp-result.json 2>&1 | grep -v CoordinatedShutdown; echo "[dpm script exit ${PIPESTATUS[0]}]"; cat ../node/dvp-result.json
+{"party":"Custodian","participant":"participant1"}
+{"party":"Owner","participant":"participant1"}
+{"party":"Pledgee","participant":"participant2"}
+{"party":"Agent","participant":"participant2"}
+{"party":"Bank","participant":"participant2"}
+[dpm script exit 0]
+{
+  "before": [{
+    "_1": "owner",
+    "_2": [{
+      "_1": "JGB-10Y",
+      "_2": 100.0000000000
+    }]
+  }, {
+    "_1": "pledgee",
+    "_2": [{
+      "_1": "JPY",
+      "_2": 9850.0000000000
+    }]
+  }],
+  "after": [{
+    "_1": "owner",
+    "_2": [{
+      "_1": "JPY",
+      "_2": 9850.0000000000
+    }]
+  }, {
+    "_1": "pledgee",
+    "_2": [{
+      "_1": "JGB-10Y",
+      "_2": 100.0000000000
+    }]
+  }]
+}
+[exit 0]

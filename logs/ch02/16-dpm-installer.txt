@@ -1,0 +1,33 @@
+# 既存の ~/.dpm を変えないよう、HOME を一時ディレクトリ <dpm-home> にして公式の手順を流した
+# curl の進捗表示の行は除いた
+$ curl https://get.digitalasset.com/install/install.sh | sh
+Determining latest SDK version...
+Latest SDK version is 3.8.0
+Downloading SDK https://artifactregistry.googleapis.com/download/v1/projects/da-images/locations/europe/repositories/public-generic/files/dpm-sdk:3.8.0:dpm-3.8.0-darwin-arm64.tar.gz:download?alt=media. This may take a while.
+Extracting SDK release tarball.
+bootstrapping into "<dpm-home>/.dpm/cache/sdk"
+pulling sdk component codegen 3.8.1...
+pulling sdk component daml-new 3.8.1...
+pulling sdk component daml-script 3.8.1...
+pulling sdk component daml-shell 3.8.0...
+pulling sdk component damlc 3.8.1...
+pulling sdk component scribe 3.8.0...
+pulling sdk component upgrade-check 3.8.1...
+pulling sdk component canton-open-source 3.8.0...
+pulling sdk component dpm 1.1.3...
+Please add "<dpm-home>/.dpm/bin" to your PATH
+successfully bootstrapped bundle
+Successfully installed Dpm.
+[exit 0]
+$ ls ~/.dpm ~/.dpm/bin; ~/.dpm/bin/dpm --version; ~/.dpm/bin/dpm version
+<dpm-home>/.dpm:
+bin
+cache
+dpm-config.yaml
+<dpm-home>/.dpm/bin:
+dpm
+version: 1.1.4-snapshot-20261120.217.0.v2e3d92d
+build: 2e3d92d
+buildDate: 2e3d92d
+ * 3.8.0 
+[exit 0]

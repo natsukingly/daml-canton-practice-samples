@@ -1,0 +1,7 @@
+$ dpm sandbox  --dar collateral-app-main-0.0.1.dar
+sandbox listening at ports: 6865(gRPC) and 6864(HTTP)
+Canton sandbox is ready.
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --script-name Test.FailureTest:assertionInChoice --ledger-host localhost --ledger-port 6865
+[DA.Internal.Prelude:557]: Failed with Status: FailureStatus {errorId = \"UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed\", category = InvalidGivenCurrentSystemStateOther, message = \"\\20998\\21106\\12377\\12427\\25968\\37327\\12399\\&0\\12424\\12426\\22823\\12365\\12367\\12289\\20803\\12398\\25968\\37327\\12424\\12426\\23567\\12373\\12367\\12377\\12427\", meta = TextMap []}
+Test.FailureTest:assertionInChoice SUCCESS
+[dpm script exit 0]

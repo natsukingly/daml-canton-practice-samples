@@ -1,0 +1,44 @@
+# cwd: book2-sample/ch14/collateral-app
+$ dpm inspect-dar --json main/.daml/dist/collateral-app-main-0.0.1.dar | jq -r '.main_package_id'; dpm damlc inspect main/.daml/dist/collateral-app-main-0.0.1.dar | grep -E '^(package|daml-lf|metadata)|template |choice ' | sed 's/^ *//'
+10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+package 10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+daml-lf 2.3
+metadata collateral-app-main-0.0.1
+\(_ : Unit) (template : Collateral.Asset:Asset).
+\(choice : Collateral.Asset:Valuate).
+\(choice : Collateral.Asset:Split).
+\(choice : Collateral.Asset:Release).
+\(choice : Collateral.Asset:Pledge).
+\(choice : Collateral.Asset:Merge).
+\(choice : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive).
+template Asset this where
+consuming choice Split (self : ContractId Collateral.Asset:Asset) (arg : Collateral.Asset:Split) : 5aee9b21b8e9a4c4975b5f4c4198e6e6e8469df49e2010820e792f393db870f4:DA.Types:Tuple2 (ContractId Collateral.Asset:Asset) (ContractId Collateral.Asset:Asset)
+consuming choice Merge (self : ContractId Collateral.Asset:Asset) (arg : Collateral.Asset:Merge) : ContractId Collateral.Asset:Asset
+non-consuming choice Valuate (self : ContractId Collateral.Asset:Asset) (arg : Collateral.Asset:Valuate) : Numeric 10
+consuming choice Pledge (self : ContractId Collateral.Asset:Asset) (arg : Collateral.Asset:Pledge) : ContractId Collateral.Asset:Asset
+consuming choice Archive (self : ContractId Collateral.Asset:Asset) (arg : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive) : Unit
+consuming choice Release (self : ContractId Collateral.Asset:Asset) (arg : Collateral.Asset:Release) : ContractId Collateral.Asset:Asset
+\(_ : Unit) (template : Collateral.Pledge:WithdrawalRequest).
+\(_ : Unit) (template : Collateral.Pledge:PledgeRequest).
+\(choice : Collateral.Pledge:RejectWithdrawal).
+\(choice : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive).
+\(choice : Collateral.Pledge:ApproveWithdrawal).
+\(choice : Collateral.Pledge:RejectPledge).
+\(choice : Collateral.Pledge:AcceptPledge).
+template PledgeRequest this where
+consuming choice AcceptPledge (self : ContractId Collateral.Pledge:PledgeRequest) (arg : Collateral.Pledge:AcceptPledge) : ContractId Collateral.Asset:Asset
+consuming choice RejectPledge (self : ContractId Collateral.Pledge:PledgeRequest) (arg : Collateral.Pledge:RejectPledge) : Unit
+consuming choice Archive (self : ContractId Collateral.Pledge:PledgeRequest) (arg : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive) : Unit
+template WithdrawalRequest this where
+consuming choice ApproveWithdrawal (self : ContractId Collateral.Pledge:WithdrawalRequest) (arg : Collateral.Pledge:ApproveWithdrawal) : ContractId Collateral.Asset:Asset
+consuming choice Archive (self : ContractId Collateral.Pledge:WithdrawalRequest) (arg : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive) : Unit
+consuming choice RejectWithdrawal (self : ContractId Collateral.Pledge:WithdrawalRequest) (arg : Collateral.Pledge:RejectWithdrawal) : Unit
+\(_ : Unit) (template : Collateral.Agent:CollateralAgent).
+\(choice : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive).
+\(choice : Collateral.Agent:AgentValuate).
+\(choice : Collateral.Agent:AgentApproveWithdrawal).
+template CollateralAgent this where
+non-consuming choice AgentApproveWithdrawal (self : ContractId Collateral.Agent:CollateralAgent) (arg : Collateral.Agent:AgentApproveWithdrawal) : ContractId Collateral.Asset:Asset
+consuming choice Archive (self : ContractId Collateral.Agent:CollateralAgent) (arg : 9e70a8b3510d617f8a136213f33d6a903a10ca0eeec76bb06ba55d1ed9680f69:DA.Internal.Template:Archive) : Unit
+non-consuming choice AgentValuate (self : ContractId Collateral.Agent:CollateralAgent) (arg : Collateral.Agent:AgentValuate) : Numeric 10
+[exit 0]

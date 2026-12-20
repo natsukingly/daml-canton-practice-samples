@@ -1,0 +1,16 @@
+# cwd: book2-sample/ch26/collateral-app
+$ node/create-dbs.sh
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+                                                    List of databases
+      Name       | Owner | Encoding | Locale Provider |  Collate   |   Ctype    | Locale | ICU Rules | Access privileges 
+-----------------+-------+----------+-----------------+------------+------------+--------+-----------+-------------------
+ b2_mediator1    | pqs   | UTF8     | libc            | en_US.utf8 | en_US.utf8 |        |           | 
+ b2_participant1 | pqs   | UTF8     | libc            | en_US.utf8 | en_US.utf8 |        |           | 
+ b2_participant2 | pqs   | UTF8     | libc            | en_US.utf8 | en_US.utf8 |        |           | 
+ b2_sequencer1   | pqs   | UTF8     | libc            | en_US.utf8 | en_US.utf8 |        |           | 
+(4 rows)
+
+[exit 0]

@@ -1,0 +1,18 @@
+# cwd: book2-sample/ch18/collateral-app
+$ source api/env.sh; ROLE=$(api/cid.sh $P2 $AGENT Collateral.Agent:CollateralAgent); REQ=$(api/cid.sh $P2 $PLEDGEE Collateral.Pledge:WithdrawalRequest); LOCKED=$(api/cid.sh $P2 $PLEDGEE Collateral.Asset:Asset ".lock != null")
+echo "--- 開示なし"; api/agent-approve.sh $ROLE $REQ
+echo "--- 担保権者が依頼だけを開示"; api/disclose.sh $REQ > /tmp/b2-disclosed1.json; jq -c ".[] | {templateId, contractId: (.contractId[0:20]), blobBytes: (.createdEventBlob | length), synchronizerId: (.synchronizerId[0:20])}" /tmp/b2-disclosed1.json; api/agent-approve.sh $ROLE $REQ /tmp/b2-disclosed1.json
+echo "--- 担保権者が依頼と担保の2件を開示"; api/disclose.sh $REQ $LOCKED > /tmp/b2-disclosed2.json; jq -c ".[] | {templateId, contractId: (.contractId[0:20]), blobBytes: (.createdEventBlob | length)}" /tmp/b2-disclosed2.json; api/agent-approve.sh $ROLE $REQ /tmp/b2-disclosed2.json
+--- 開示なし
+{"code":"CONTRACT_NOT_FOUND","cause":"Contract could not be found with id 00897ed1172120310c1477917cf2d77b2bdfe5e36fbfe270cb2c9784d1284f68ccca1212208b1a43dad5c39bbf684b7a3270e1cf806784aab86672b476e26c09a42677356f"}
+HTTP 404
+--- 担保権者が依頼だけを開示
+{"templateId":"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Pledge:WithdrawalRequest","contractId":"00897ed1172120310c14","blobBytes":0,"synchronizerId":"local::1220c5b6a8097"}
+{"code":"MISSING_FIELD","cause":"The submitted command is missing a mandatory field: DisclosedContract.createdEventBlob"}
+HTTP 400
+--- 担保権者が依頼と担保の2件を開示
+{"templateId":"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset","contractId":"006af63b2d81b7815188","blobBytes":0}
+{"templateId":"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Pledge:WithdrawalRequest","contractId":"00897ed1172120310c14","blobBytes":0}
+{"code":"MISSING_FIELD","cause":"The submitted command is missing a mandatory field: DisclosedContract.createdEventBlob"}
+HTTP 400
+[exit 0]

@@ -1,0 +1,57 @@
+module Test.Fixtures where
+
+import Daml.Script
+import Collateral.Asset
+import Collateral.Pledge
+
+-- テストに登場する4者
+data Parties = Parties
+  with
+    custodian : Party  -- 保管機関
+    owner     : Party  -- 保有者（担保を差し入れる側）
+    pledgee   : Party  -- 担保権者
+    agent     : Party  -- 担保管理の代行者
+  deriving (Eq, Show)
+
+-- 4者を割り当てる。引数を取らない Script なので、dpm test はこれもテストとして実行する
+allocateParties : Script Parties
+allocateParties = do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+  pledgee   <- allocateParty "Pledgee"
+  agent     <- allocateParty "Agent"
+  pure Parties with ..
+
+-- 保管機関と保有者がそろって資産を作る
+issueAsset : Parties -> Text -> Decimal -> Script (ContractId Asset)
+issueAsset p instrumentId amount =
+  submit (actAs p.custodian <> actAs p.owner) do
+    createCmd Asset with
+      custodian = p.custodian
+      owner     = p.owner
+      instrumentId
+      amount
+      lock      = None
+
+-- 担保権者の依頼に保有者が応じて、資産を担保に入れる
+pledgeAsset : Parties -> Text -> ContractId Asset -> Script (ContractId Asset)
+pledgeAsset p pledgeId assetCid = do
+  Some asset <- queryContractId p.owner assetCid
+  requestCid <- submit p.pledgee do
+    createCmd PledgeRequest with
+      pledgee      = p.pledgee
+      owner        = p.owner
+      pledgeId
+      instrumentId = asset.instrumentId
+      minAmount    = asset.amount
+  submit p.owner do
+    exerciseCmd requestCid AcceptPledge with assetCid
+
+-- 保有者が引き出しを依頼する
+requestWithdrawal : Parties -> ContractId Asset -> Script (ContractId WithdrawalRequest)
+requestWithdrawal p lockedCid =
+  submit p.owner do
+    createCmd WithdrawalRequest with
+      owner    = p.owner
+      pledgee  = p.pledgee
+      assetCid = lockedCid

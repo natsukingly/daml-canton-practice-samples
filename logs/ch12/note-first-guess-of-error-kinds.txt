@@ -1,0 +1,294 @@
+# cwd: book2-sample/ch12/collateral-app
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <book2-sample>/ch12/collateral-app/test/daml/Test/FailureTest.daml
+Hidden:   no
+Range:    63:1-63:16
+Source:   Script: alreadyArchived
+Severity: DsError
+Message: 
+[0;91mScript execution failed:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: メッセージに「ContractNotFound」が無い: Could not find contract with ID(s) 000f7dd630e0d11d8a7bf71c474aee8ac7f93c8cd334c89b314ba4ca146dea2eb37b0aa30b64a7bf031b7575355d1022d83b1ff79e9135a0e1b4b26fb451828c1f. Additional debugging info: NotActive {additionalInfoCid = AnyContractId 000f7dd630e0d11d8a7bf71c474aee8ac7f93c8cd334c89b314ba4ca146dea2eb37b0aa30b64a7bf031b7575355d1022d83b1ff79e9135a0e1b4b26fb451828c1f}
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.Fixtures:28:3)
+  #0:0
+  │   consumed by: #1:0
+  │   referenced by #1:0
+  │   disclosed to (since): 'Custodian-b083556e' (0),
+                            'Owner-d0e148c9' (0)
+  └─> 'Custodian-b083556e' and 'Owner-d0e148c9' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-b083556e';
+                                                  owner = 'Owner-d0e148c9';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.FailureTest:66:17)
+  #1:0
+  │   disclosed to (since): 'Custodian-b083556e' (1),
+                            'Owner-d0e148c9' (1)
+  └─> 'Owner-d0e148c9' exercises Split on #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                       with
+                         splitAmount = 30.0000000000
+      children:
+      #1:1
+      │   disclosed to (since): 'Custodian-b083556e' (1),
+                                'Owner-d0e148c9' (1)
+      └─> 'Custodian-b083556e' and 'Owner-d0e148c9' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                    with
+                                                      custodian = 'Custodian-b083556e';
+                                                      owner = 'Owner-d0e148c9';
+                                                      instrumentId = "JGB-10Y";
+                                                      amount = 30.0000000000;
+                                                      lock = none
+      
+      #1:2
+      │   disclosed to (since): 'Custodian-b083556e' (1),
+                                'Owner-d0e148c9' (1)
+      └─> 'Custodian-b083556e' and 'Owner-d0e148c9' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                    with
+                                                      custodian = 'Custodian-b083556e';
+                                                      owner = 'Owner-d0e148c9';
+                                                      instrumentId = "JGB-10Y";
+                                                      amount = 70.0000000000;
+                                                      lock = none
+  
+  TX 2 1970-01-01T00:00:00Z
+     submissionFailed actAs: {'Owner-d0e148c9'} readAs:
+                                                  {} (Test.FailureTest:68:25)
+
+Trace: 
+  Could not find contract with ID(s) 000f7dd630e0d11d8a7bf71c474aee8ac7f93c8cd334c89b314ba4ca146dea2eb37b0aa30b64a7bf031b7575355d1022d83b1ff79e9135a0e1b4b26fb451828c1f. Additional debugging info: NotActive {additionalInfoCid = AnyContractId 000f7dd630e0d11d8a7bf71c474aee8ac7f93c8cd334c89b314ba4ca146dea2eb37b0aa30b64a7bf031b7575355d1022d83b1ff79e9135a0e1b4b26fb451828c1f}[0m
+File:    
+  <book2-sample>/ch12/collateral-app/test/daml/Test/FailureTest.daml
+Hidden:   no
+Range:    87:1-87:18
+Source:   Script: assertionInChoice
+Severity: DsError
+Message: 
+[0;91mScript execution failed:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: Failure, expected "FailureStatusError" == "UnhandledException"
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.Fixtures:28:3)
+  #0:0
+  │   disclosed to (since): 'Custodian-be94df5a' (0),
+                            'Owner-88aa034b' (0)
+  └─> 'Custodian-be94df5a' and 'Owner-88aa034b' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-be94df5a';
+                                                  owner = 'Owner-88aa034b';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z
+     submissionFailed actAs: {'Owner-88aa034b'} readAs:
+                                                  {} (Test.FailureTest:90:25)
+
+Trace: 
+  Failed with Status: FailureStatus {errorId = "UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed", category = InvalidGivenCurrentSystemStateOther, message = "\20998\21106\12377\12427\25968\37327\12399\&0\12424\12426\22823\12365\12367\12289\20803\12398\25968\37327\12424\12426\23567\12373\12367\12377\12427", meta = TextMap []}[0m
+File:    
+  <book2-sample>/ch12/collateral-app/test/daml/Test/FailureTest.daml
+Hidden:   no
+Range:    33:1-33:21
+Source:   Script: missingAuthorization
+Severity: DsError
+Message: 
+[0;91mScript execution failed:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: メッセージに「missing authorization」が無い: Authorization failure: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-15317cd8,Pledgee-6a2eb974, but only Owner-15317cd8 were given
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.Fixtures:28:3)
+  #0:0
+  │   disclosed to (since): 'Custodian-341244c2' (0),
+                            'Owner-15317cd8' (0)
+  └─> 'Custodian-341244c2' and 'Owner-15317cd8' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-341244c2';
+                                                  owner = 'Owner-15317cd8';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z
+     submissionFailed actAs: {'Owner-15317cd8'} readAs:
+                                                  {} (Test.FailureTest:36:25)
+
+Trace: 
+  Authorization failure: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-15317cd8,Pledgee-6a2eb974, but only Owner-15317cd8 were given[0m
+File:    
+  <book2-sample>/ch12/collateral-app/test/daml/Test/FailureTest.daml
+Hidden:   no
+Range:    42:1-42:14
+Source:   Script: notController
+Severity: DsError
+Message: 
+[0;91mScript execution failed:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: メッセージに「missing authorization」が無い: Authorization failure: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-5bf242ac, but only Custodian-10743c2b were given
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.Fixtures:28:3)
+  #0:0
+  │   disclosed to (since): 'Custodian-10743c2b' (0),
+                            'Owner-5bf242ac' (0)
+  └─> 'Custodian-10743c2b' and 'Owner-5bf242ac' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-10743c2b';
+                                                  owner = 'Owner-5bf242ac';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z
+     submissionFailed actAs: {'Custodian-10743c2b'} readAs:
+                                                      {} (Test.FailureTest:45:25)
+
+Trace: 
+  Authorization failure: node NodeId(0) (10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d:Collateral.Asset:Asset) requires authorizers Owner-5bf242ac, but only Custodian-10743c2b were given[0m
+File:    
+  <book2-sample>/ch12/collateral-app/test/daml/Test/FailureTest.daml
+Hidden:   no
+Range:    51:1-51:11
+Source:   Script: notVisible
+Severity: DsError
+Message: 
+[0;91mScript execution failed:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: メッセージに「ContractNotFound」が無い: Could not find contract with ID(s) 00145a9d0d83742b488261a71033b1f3b04cdd7ed3e04f8b5f8acbdcf626fd690277b1e849a73cfd242dd8d7371b4b65d0e05487cfb6d669d13753e5415cc3d2ce. Additional debugging info: NotVisible {additionalInfoCid = AnyContractId 00145a9d0d83742b488261a71033b1f3b04cdd7ed3e04f8b5f8acbdcf626fd690277b1e849a73cfd242dd8d7371b4b65d0e05487cfb6d669d13753e5415cc3d2ce, actAs = ['Agent-064c72eb'], readAs = [], observers = ['Owner-9e568642','Pledgee-9c952497','Custodian-c49d0a56']}
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.Fixtures:28:3)
+  #0:0
+  │   consumed by: #2:2
+  │   referenced by #2:1, #2:2
+  │   disclosed to (since): 'Custodian-c49d0a56' (0),
+                            'Owner-9e568642' (0)
+  │   divulged to (since): 'Pledgee-9c952497' (2)
+  └─> 'Custodian-c49d0a56' and 'Owner-9e568642' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                with
+                                                  custodian = 'Custodian-c49d0a56';
+                                                  owner = 'Owner-9e568642';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.Fixtures:40:26)
+  #1:0
+  │   consumed by: #2:0
+  │   referenced by #2:0
+  │   disclosed to (since): 'Owner-9e568642' (1),
+                            'Pledgee-9c952497' (1)
+  └─> 'Pledgee-9c952497' creates Collateral.Pledge:PledgeRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                         with
+                           pledgee = 'Pledgee-9c952497';
+                           owner = 'Owner-9e568642';
+                           pledgeId = "PLEDGE-001";
+                           instrumentId = "JGB-10Y";
+                           minAmount = 100.0000000000
+  
+  TX 2 1970-01-01T00:00:00Z (Test.Fixtures:47:12)
+  #2:0
+  │   disclosed to (since): 'Owner-9e568642' (2),
+                            'Pledgee-9c952497' (2)
+  └─> 'Owner-9e568642' exercises AcceptPledge on #1:0 (Collateral.Pledge:PledgeRequest@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                       with
+                         assetCid = #0:0
+      children:
+      #2:1
+      │   disclosed to (since): 'Owner-9e568642' (2),
+                                'Pledgee-9c952497' (2), 'Custodian-c49d0a56' (2)
+      └─> 'Owner-9e568642' fetches #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+      
+      #2:2
+      │   disclosed to (since): 'Owner-9e568642' (2),
+                                'Pledgee-9c952497' (2), 'Custodian-c49d0a56' (2)
+      └─> 'Owner-9e568642' and 'Pledgee-9c952497' exercise Pledge on #0:0 (Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d)
+                                                  with
+                                                    pledgee = 'Pledgee-9c952497';
+                                                    pledgeId = "PLEDGE-001"
+          children:
+          #2:3
+          │   disclosed to (since): 'Owner-9e568642' (2),
+                                    'Pledgee-9c952497' (2), 'Custodian-c49d0a56' (2)
+          └─> 'Custodian-c49d0a56',
+              'Owner-9e568642' and 'Pledgee-9c952497' create Collateral.Asset:Asset@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                                                      with
+                                                        custodian = 'Custodian-c49d0a56';
+                                                        owner = 'Owner-9e568642';
+                                                        instrumentId = "JGB-10Y";
+                                                        amount = 100.0000000000;
+                                                        lock =
+                                                          some (Collateral.Asset:PledgeLock@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d with
+                                                                  pledgee = 'Pledgee-9c952497';
+                                                                  pledgeId = "PLEDGE-001")
+  
+  TX 3 1970-01-01T00:00:00Z (Test.FailureTest:55:23)
+  #3:0
+  │   disclosed to (since): 'Agent-064c72eb' (3),
+                            'Pledgee-9c952497' (3)
+  └─> 'Pledgee-9c952497' creates Collateral.Agent:CollateralAgent@10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d
+                         with
+                           pledgee = 'Pledgee-9c952497'; agent = 'Agent-064c72eb'
+  
+  TX 4 1970-01-01T00:00:00Z
+     submissionFailed actAs: {'Agent-064c72eb'} readAs:
+                                                  {} (Test.FailureTest:57:25)
+
+Trace: 
+  Could not find contract with ID(s) 00145a9d0d83742b488261a71033b1f3b04cdd7ed3e04f8b5f8acbdcf626fd690277b1e849a73cfd242dd8d7371b4b65d0e05487cfb6d669d13753e5415cc3d2ce. Additional debugging info: NotVisible {additionalInfoCid = AnyContractId 00145a9d0d83742b488261a71033b1f3b04cdd7ed3e04f8b5f8acbdcf626fd690277b1e849a73cfd242dd8d7371b4b65d0e05487cfb6d669d13753e5415cc3d2ce, actAs = ['Agent-064c72eb'], readAs = [], observers = ['Owner-9e568642','Pledgee-9c952497','Custodian-c49d0a56']}[0m
+File:    
+  <book2-sample>/ch12/collateral-app/test/daml/Test/FailureTest.daml
+Hidden:   no
+Range:    74:1-74:21
+Source:   Script: preconditionViolated
+Severity: DsError
+Message: 
+[0;91mScript execution failed:
+  Failed with status: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed: Failure, expected "FailureStatusError" == "UnhandledException"
+  Using Canton Error Category InvalidGivenCurrentSystemStateOther
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z
+     submissionFailed actAs:
+                        {'Custodian-f2bc3c2d', 'Owner-b09fd4e6'} readAs:
+                                                                   {} (Test.FailureTest:76:13)
+
+Trace: 
+  Failed with Status: FailureStatus {errorId = "UNHANDLED_EXCEPTION/DA.Exception.PreconditionFailed:PreconditionFailed", category = InvalidGivenCurrentSystemStateOther, message = "Template precondition violated: Asset {custodian = 'Custodian-f2bc3c2d', owner = 'Owner-b09fd4e6', instrumentId = \"JGB-10Y\", amount = 0.0, lock = None}", meta = TextMap []}[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 6 failed, 12 passed
+Failed tests (passing tests omitted):
+daml/Test/FailureTest.daml: 6 tests failed
+  - notController
+  - alreadyArchived
+  - assertionInChoice
+  - missingAuthorization
+  - preconditionViolated
+  - notVisible
+[dpm test exit 1]
+[exit 1]

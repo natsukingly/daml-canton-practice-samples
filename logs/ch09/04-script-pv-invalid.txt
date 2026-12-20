@@ -1,0 +1,5 @@
+# cwd: book2-sample/ch09/collateral-app/test
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --ide-ledger --ide-ledger-protocol-version 34 --script-name Test.KeysTest:duplicateKeys 2>&1 | grep -v CoordinatedShutdown | head -30
+Error: Option --ide-ledger-protocol-version failed when given '34'. Invalid protocol version "34", choose from one of: V36, V37, VDev
+Try --help for more information.
+[exit 0]

@@ -1,0 +1,7 @@
+# cwd: book2-sample/ch26/collateral-app
+$ canton daemon -c node/canton-pg.conf --bootstrap node/bootstrap-pg.canton
+[31m<book2-sample>/ch26/collateral-app/node/bootstrap-pg.canton:2: object SynchronizerAlias is not a member of package com.digitalasset.canton.topology
+val res_0 = if (!participant1.synchronizers.is_connected(com.digitalasset.canton.topology.SynchronizerAlias.tryCreate("collateral"))) {
+                                                                                          ^[39m
+2026-12-12 18:17:48,857 [main] ERROR c.digitalasset.canton.ServerRunner - Bootstrap script terminated with an error: Compilation Failed
+# BOOTSTRAP-DONE まで 14 秒（計測は記録用のスクリプトによる）

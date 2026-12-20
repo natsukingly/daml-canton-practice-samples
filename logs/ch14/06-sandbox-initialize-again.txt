@@ -1,0 +1,7 @@
+# cwd: book2-sample/ch14/collateral-app
+$ dpm script --dar test/.daml/dist/collateral-app-test-0.0.1.dar --script-name Init:initialize --ledger-host localhost --ledger-port 6865 2>&1 | grep -v CoordinatedShutdown; echo "[dpm script exit ${PIPESTATUS[0]}]"
+Init:initialize FAILURE (com.digitalasset.daml.lf.engine.script.Script$FailedCmd: Command AllocateParty failed: INVALID_ARGUMENT: INVALID_ARGUMENT(8,1220f3ce): The submitted request has invalid arguments: Party already exists: party Custodian::122089ed8bca... is already allocated on this node
+Daml stacktrace:
+allocatePartyByHint at f93a74a549c14935214b092989b77b74ed7624cc5278cb4ccac8fcf5fff7e79e:Init:44)
+[dpm script exit 1]
+[exit 0]

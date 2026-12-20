@@ -1,0 +1,8 @@
+# cwd: book2-sample/ch26/collateral-app
+$ node/backup.sh
+349971 b2_mediator1.dump
+2911121 b2_participant1.dump
+2904816 b2_participant2.dump
+702410 b2_sequencer1.dump
+b2_participant1.dump の TABLE DATA の数: 125
+[exit 0]

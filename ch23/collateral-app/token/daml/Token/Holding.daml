@@ -1,0 +1,69 @@
+module Token.Holding where
+
+import DA.Optional (isNone)
+import Splice.Api.Token.MetadataV1 (emptyMetadata)
+import Splice.Api.Token.HoldingV1
+
+-- 管理者（admin）が台帳を持ち、保有者（owner）が持つトークン。国債も現金も同じテンプレートで表し、
+-- どの銘柄かは instrument（admin と組で InstrumentId になる）で区別する。
+-- 担保の Asset（第3〜8章）と同じ形で、lock があればロックの holders も signatory に加わる
+template TokenHolding
+  with
+    admin      : Party        -- 管理者（国債なら保管機関、現金なら銀行）
+    owner      : Party        -- 保有者
+    instrument : Text         -- 銘柄（JGB-10Y、JPY など）
+    amount     : Decimal      -- 数量
+    lock       : Optional Lock -- CIP-0056 の Lock（holders・期限・context）
+  where
+    signatory admin, owner, optional [] (.holders) lock
+    ensure amount > 0.0
+
+    -- CIP-0056 の Holding として見せる。ウォレットや他のアプリは、この view だけで残高を読める
+    interface instance Holding for TokenHolding where
+      view = HoldingView with
+        owner
+        instrumentId = InstrumentId with admin; id = instrument
+        amount
+        lock
+        meta = emptyMetadata
+
+    -- 保有者から新しい保有者へ移す。新しい保有者の同意も要るので、controller は2者。
+    -- 直接は呼ばず、TransferOffer の承諾（propose-accept、第7章）の中から行使する
+    choice Transfer : ContractId TokenHolding
+      with
+        newOwner : Party
+      controller owner, newOwner
+      do
+        assertMsg "ロックされたトークンは移せない" (isNone lock)
+        create this with owner = newOwner
+
+    -- 一部を切り出す（残りは元の保有者に返る）
+    choice SplitHolding : (ContractId TokenHolding, ContractId TokenHolding)
+      with
+        splitAmount : Decimal
+      controller owner
+      do
+        assertMsg "ロックされたトークンは分けられない" (isNone lock)
+        assertMsg "分ける数量は0より大きく、元の数量より小さくする" (splitAmount > 0.0 && splitAmount < amount)
+        a <- create this with amount = splitAmount
+        b <- create this with amount = amount - splitAmount
+        pure (a, b)
+
+-- 送り手（sender）が受け手（receiver）に、トークンを渡すと申し出る
+template TransferOffer
+  with
+    sender     : Party
+    receiver   : Party
+    holdingCid : ContractId TokenHolding
+  where
+    signatory sender
+    observer receiver
+
+    -- 受け手が承諾すると、送り手と受け手の両方の権限で Transfer が行使される
+    choice AcceptTransfer : ContractId TokenHolding
+      controller receiver
+      do exercise holdingCid Transfer with newOwner = receiver
+
+    choice RejectTransfer : ()
+      controller receiver
+      do pure ()

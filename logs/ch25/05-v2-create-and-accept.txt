@@ -1,0 +1,22 @@
+# cwd: book2-sample/ch25/collateral-app
+$ source api/env.sh
+api/request-pledge-v2.sh PLEDGE-101 JGB-10Y 10 2026-01-01T00:00:00Z
+api/request-pledge-v2.sh PLEDGE-102 JGB-2Y 10 2027-12-31T00:00:00Z
+api/pledge-requests.sh
+ASSET=$(api/cid.sh $P1 $OWNER Collateral.Asset:Asset ".instrumentId == \"JGB-10Y\" and .lock == null")
+echo "# 期限切れの v2 の依頼に応じる"
+api/accept-pledge-v.sh $(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest ".pledgeId == \"PLEDGE-101\"") $ASSET
+echo "# v1 で作られた依頼（PLEDGE-005）に応じる。deadline は None として扱われる"
+api/accept-pledge-v.sh $(api/cid.sh $P1 $OWNER Collateral.Pledge:PledgeRequest ".pledgeId == \"PLEDGE-005\"") $ASSET
+CreatedEvent package=56a8cd66310a Collateral.Pledge:PledgeRequest 0033b8f7e2ecaa46ec2a…
+CreatedEvent package=56a8cd66310a Collateral.Pledge:PledgeRequest 00a0e663ce84b2ff8a08…
+{"package":"10a0688ef52d","representativePackageId":"10a0688ef52d","contractId":"0029c097aea43a46c830","createArgument":{"pledgeId":"PLEDGE-005","instrumentId":"JGB-10Y","minAmount":"60.0000000000"}}
+{"package":"56a8cd66310a","representativePackageId":"56a8cd66310a","contractId":"0033b8f7e2ecaa46ec2a","createArgument":{"pledgeId":"PLEDGE-101","instrumentId":"JGB-10Y","minAmount":"10.0000000000","deadline":"2026-01-01T00:00:00Z"}}
+{"package":"56a8cd66310a","representativePackageId":"56a8cd66310a","contractId":"00a0e663ce84b2ff8a08","createArgument":{"pledgeId":"PLEDGE-102","instrumentId":"JGB-2Y","minAmount":"10.0000000000","deadline":"2027-12-31T00:00:00Z"}}
+# 期限切れの v2 の依頼に応じる
+DAML_FAILURE Interpretation error: Error: User failure: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed (error category 9): 差し入れの期限を過ぎている
+# v1 で作られた依頼（PLEDGE-005）に応じる。deadline は None として扱われる
+ArchivedEvent package=56a8cd66310a Collateral.Pledge:PledgeRequest 0029c097aea43a46c830…
+ArchivedEvent package=56a8cd66310a Collateral.Asset:Asset 0015a0ed18d251a58538…
+CreatedEvent package=56a8cd66310a Collateral.Asset:Asset 0011ef06c4b033afe5d1…
+[exit 0]

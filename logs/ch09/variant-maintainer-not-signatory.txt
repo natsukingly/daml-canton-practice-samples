@@ -1,0 +1,86 @@
+# 変更: variants/ch09/maintainer-not-signatory を ch09/collateral-app に上書きした複製で実行
+# 差分:
+--- ch09/collateral-app/./keys/daml/Keys/Account.daml	2026-12-12 15:11:30
++++ ./keys/daml/Keys/Account.daml	2026-12-12 15:12:10
+@@ -10,7 +10,7 @@
+   where
+     signatory custodian
+     observer owner
+-    key (custodian, accountId) : (Party, Text)
++    key (owner, accountId) : (Party, Text)
+     maintainer key._1
+ 
+ -- key で口座を引く窓口。reader が自分の権限で fetchByKey と lookupByKey を行う
+--- ch09/collateral-app/./test/daml/Test/KeysTest.daml	2026-12-12 15:11:30
++++ ./test/daml/Test/KeysTest.daml	2026-12-12 15:12:10
+@@ -16,10 +16,10 @@
+     createCmd CollateralAccount with custodian; owner; accountId = "ACC-001"
+   assertMsg "別のコントラクトになっていること" (first /= second)
+ 
+-  all <- queryAllByKey @CollateralAccount custodian (custodian, "ACC-001")
++  all <- queryAllByKey @CollateralAccount custodian (owner, "ACC-001")
+   assertMsg "同じ key で2件見つかること" (length all == 2)
+ 
+-  one <- queryByKey @CollateralAccount custodian (custodian, "ACC-001")
++  one <- queryByKey @CollateralAccount custodian (owner, "ACC-001")
+   assertMsg "queryByKey は1件だけ返すこと" (isSome one)
+ 
+ -- fetchByKey と lookupByKey の違い。lookupByKey は maintainer の権限が要る
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/KeysTest.daml
+Hidden:   no
+Range:    9:1-9:14
+Source:   Script: duplicateKeys
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.KeysTest:13:12:
+  0: create of Keys.Account:CollateralAccount@e336dd2c9058e20be710fa0126ee915a650b2e2b5d91ea0a556a0e736f5a407b at DA.Internal.Template.Functions:277:18
+     failed due to that some parties are maintainers but not signatories:  'Owner-025c8f5f'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Sub-transactions:
+     0
+     └─> 'Custodian-005ae0b4' creates Keys.Account:CollateralAccount@e336dd2c9058e20be710fa0126ee915a650b2e2b5d91ea0a556a0e736f5a407b
+                              with
+                                custodian = 'Custodian-005ae0b4';
+                                owner = 'Owner-025c8f5f';
+                                accountId = "ACC-001"[0m
+File:    
+  <複製>/collateral-app/test/daml/Test/KeysTest.daml
+Hidden:   no
+Range:    27:1-27:15
+Source:   Script: fetchAndLookup
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.KeysTest:31:17:
+  0: create of Keys.Account:CollateralAccount@e336dd2c9058e20be710fa0126ee915a650b2e2b5d91ea0a556a0e736f5a407b at DA.Internal.Template.Functions:277:18
+     failed due to that some parties are maintainers but not signatories:  'Owner-40bcf2e7'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Sub-transactions:
+     0
+     └─> 'Custodian-901d787a' creates Keys.Account:CollateralAccount@e336dd2c9058e20be710fa0126ee915a650b2e2b5d91ea0a556a0e736f5a407b
+                              with
+                                custodian = 'Custodian-901d787a';
+                                owner = 'Owner-40bcf2e7';
+                                accountId = "ACC-001"[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 2 failed, 8 passed
+Failed tests (passing tests omitted):
+daml/Test/KeysTest.daml: 2 tests failed
+  - duplicateKeys
+  - fetchAndLookup
+[dpm test exit 1]
+[exit 1]

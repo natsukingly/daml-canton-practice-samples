@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch26/collateral-app
+$ canton daemon -c node/canton-pg.conf --bootstrap node/bootstrap-pg.canton
+BOOTSTRAP-DONE parties=Agent,Custodian,Owner,Pledgee,participant1,participant2
+# BOOTSTRAP-DONE まで 28 秒（計測は記録用のスクリプトによる）

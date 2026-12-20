@@ -1,0 +1,157 @@
+# 変更: variants/ch07/controller-owner-only を ch07/collateral-app に上書きした複製で実行
+# 差分:
+--- ch07/collateral-app/./main/daml/Collateral/Asset.daml	2026-12-12 15:07:29
++++ ./main/daml/Collateral/Asset.daml	2026-12-12 15:08:02
+@@ -62,7 +62,7 @@
+       with
+         pledgee  : Party
+         pledgeId : Text
+-      controller owner, pledgee
++      controller owner
+       do
+         assertMsg "すでに担保に入っている" (isNone lock)
+         create this with lock = Some PledgeLock with pledgee; pledgeId
+--- ch07/collateral-app/./test/daml/Test/PledgeTest.daml	2026-12-12 15:07:29
++++ ./test/daml/Test/PledgeTest.daml	2026-12-12 15:08:02
+@@ -62,7 +62,7 @@
+       lock         = None
+ 
+   -- 保有者だけでは担保に入れられない（担保権者の権限が足りない）
+-  submitMustFail owner do
++  submit owner do
+     exerciseCmd assetCid Pledge with pledgee; pledgeId = "PLEDGE-001"
+ 
+   requestCid <- submit pledgee do
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    10:1-10:18
+Source:   Script: pledgeAndWithdraw
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.PledgeTest:33:16:
+  3: create of Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c at DA.Internal.Prelude:380:23
+     failed due to a missing authorization from 'Pledgee-b4865538'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises Pledge on #0:0 (Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c)
+    with
+      pledgee = 'Pledgee-b4865538'; pledgeId = "PLEDGE-001"
+  Sub-transactions:
+     0
+     └─> 'Owner-5e33a8f6' exercises AcceptPledge on #1:0 (Collateral.Pledge:PledgeRequest@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c)
+                          with
+                            assetCid = #0:0
+         children:
+         1
+         └─> 'Owner-5e33a8f6' fetches #0:0 (Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c)
+         
+         2
+         └─> 'Owner-5e33a8f6' exercises Pledge on #0:0 (Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c)
+                              with
+                                pledgee = 'Pledgee-b4865538'; pledgeId = "PLEDGE-001"
+             children:
+             3
+             └─> 'Custodian-501c9270',
+                 'Owner-5e33a8f6' and 'Pledgee-b4865538' create Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c
+                                                         with
+                                                           custodian = 'Custodian-501c9270';
+                                                           owner = 'Owner-5e33a8f6';
+                                                           instrumentId = "JGB-10Y";
+                                                           amount = 100.0000000000;
+                                                           lock =
+                                                             some (Collateral.Asset:PledgeLock@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c with
+                                                                     pledgee = 'Pledgee-b4865538';
+                                                                     pledgeId = "PLEDGE-001")
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.PledgeTest:15:15)
+  #0:0
+  │   disclosed to (since): 'Custodian-501c9270' (0),
+                            'Owner-5e33a8f6' (0)
+  └─> 'Custodian-501c9270' and 'Owner-5e33a8f6' create Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c
+                                                with
+                                                  custodian = 'Custodian-501c9270';
+                                                  owner = 'Owner-5e33a8f6';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.PledgeTest:24:17)
+  #1:0
+  │   disclosed to (since): 'Owner-5e33a8f6' (1),
+                            'Pledgee-b4865538' (1)
+  └─> 'Pledgee-b4865538' creates Collateral.Pledge:PledgeRequest@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c
+                         with
+                           pledgee = 'Pledgee-b4865538';
+                           owner = 'Owner-5e33a8f6';
+                           pledgeId = "PLEDGE-001";
+                           instrumentId = "JGB-10Y";
+                           minAmount = 50.0000000000[0m
+File:    
+  <複製>/collateral-app/test/daml/Test/PledgeTest.daml
+Hidden:   no
+Range:    51:1-51:25
+Source:   Script: pledgeeSignatureRequired
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.PledgeTest:65:3:
+  1: create of Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c at DA.Internal.Prelude:380:23
+     failed due to a missing authorization from 'Pledgee-9cefe94d'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises Pledge on #0:0 (Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c)
+    with
+      pledgee = 'Pledgee-9cefe94d'; pledgeId = "PLEDGE-001"
+  Sub-transactions:
+     0
+     └─> 'Owner-40b5f04b' exercises Pledge on #0:0 (Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c)
+                          with
+                            pledgee = 'Pledgee-9cefe94d'; pledgeId = "PLEDGE-001"
+         children:
+         1
+         └─> 'Custodian-c812a76d',
+             'Owner-40b5f04b' and 'Pledgee-9cefe94d' create Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c
+                                                     with
+                                                       custodian = 'Custodian-c812a76d';
+                                                       owner = 'Owner-40b5f04b';
+                                                       instrumentId = "JGB-10Y";
+                                                       amount = 100.0000000000;
+                                                       lock =
+                                                         some (Collateral.Asset:PledgeLock@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c with
+                                                                 pledgee = 'Pledgee-9cefe94d';
+                                                                 pledgeId = "PLEDGE-001")
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.PledgeTest:56:15)
+  #0:0
+  │   disclosed to (since): 'Custodian-c812a76d' (0),
+                            'Owner-40b5f04b' (0)
+  └─> 'Custodian-c812a76d' and 'Owner-40b5f04b' create Collateral.Asset:Asset@4ee8ba94e143bb592045be734895636419ad0501e489afea886d38886ac3b01c
+                                                with
+                                                  custodian = 'Custodian-c812a76d';
+                                                  owner = 'Owner-40b5f04b';
+                                                  instrumentId = "JGB-10Y";
+                                                  amount = 100.0000000000;
+                                                  lock = none[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 2 failed, 3 passed
+Failed tests (passing tests omitted):
+daml/Test/PledgeTest.daml: 2 tests failed
+  - pledgeeSignatureRequired
+  - pledgeAndWithdraw
+[dpm test exit 1]
+[exit 1]

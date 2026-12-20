@@ -1,0 +1,12 @@
+# cwd: book2-sample/ch13/collateral-app/test
+$ mkdir -p <scratchpad>/b2s/cov && dpm test --all --test-pattern pledge --save-coverage <scratchpad>/b2s/cov/pledge.cov && dpm test --all --files daml/Test/AgentTest.daml --save-coverage <scratchpad>/b2s/cov/agent.cov && file <scratchpad>/b2s/cov/*.cov
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 2 passed
+daml/Test/PledgeTest.daml: 2 tests passed
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 3 passed
+daml/Test/AgentTest.daml: 2 tests passed
+daml/Test/Fixtures.daml: 1 test passed
+<scratchpad>/b2s/cov/agent.cov:  data
+<scratchpad>/b2s/cov/pledge.cov: data
+[exit 0]

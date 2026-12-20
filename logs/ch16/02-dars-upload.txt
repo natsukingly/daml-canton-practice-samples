@@ -1,0 +1,74 @@
+# cwd: book2-sample/ch16/collateral-app
+$ (cat node/dars.sc; echo exit) | canton -c node/remote.conf --no-tty --log-file-name=<scratchpad>/b2s/console.log
+   _____            _
+  / ____|          | |
+ | |     __ _ _ __ | |_ ___  _ __
+ | |    / _` | '_ \| __/ _ \| '_ \
+ | |___| (_| | | | | || (_) | | | |
+  \_____\__,_|_| |_|\__\___/|_| |_|
+
+  Welcome to Canton!
+  Type `help` to get started. `exit` to leave.
+
+
+@ [36mres0[39m: [32mSeq[39m[[32mString[39m] = [33mList[39m(
+  [32m"canton-builtin-admin-workflow-ping"[39m,
+  [32m"canton-builtin-admin-workflow-acs-replication-alpha"[39m
+)
+
+@ [36mres1[39m: [32mMap[39m[[32mcom[39m.[32mdigitalasset[39m.[32mcanton[39m.[32mconsole[39m.[32mParticipantReference[39m, [32mString[39m] = [33mMap[39m(
+  [32mParticipant 'participant1'[39m -> [32m"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d"[39m,
+  [32mParticipant 'participant2'[39m -> [32m"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d"[39m
+)
+
+@ [36mres2[39m: [32mSeq[39m[[32mDarDescription[39m] = [33mList[39m(
+  [33mDarDescription[39m(
+    mainPackageId = [32m"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d"[39m,
+    name = [32m"collateral-app-main"[39m,
+    version = [32m"0.0.1"[39m,
+    description = [32m"collateral-app-main-0.0.1"[39m
+  )
+)
+
+@ [36mres3[39m: [32mSeq[39m[[32mDarDescription[39m] = [33mList[39m(
+  [33mDarDescription[39m(
+    mainPackageId = [32m"10a0688ef52d31bbada5fe0e2525f42cea673692317f220a615213b586df5e6d"[39m,
+    name = [32m"collateral-app-main"[39m,
+    version = [32m"0.0.1"[39m,
+    description = [32m"collateral-app-main-0.0.1"[39m
+  )
+)
+
+@ [36mres4[39m: [32mSeq[39m[[32mPackageDescription[39m] = [33mList[39m(
+  [33mPackageDescription[39m(
+    [32mpackageId[39m = [32m10a0688ef52d...[39m,
+    [32mname[39m = [32mcollateral-app-main[39m,
+    [32mversion[39m = [32m0.0.1[39m,
+    [32muploadedAt[39m = [32m2026-12-12T06:42:22.474055Z[39m,
+    [32msize[39m = [32m113612[39m
+  )
+)
+
+@ [36mres5[39m: [32mSeq[39m[([32mParticipantId[39m, [32mSeq[39m[[32mVettedPackage[39m])] = [33mList[39m(
+  (
+    [32mPAR::participant1::122078e36361...[39m,
+    [33mList[39m(
+      [33mVettedPackage[39m(
+        [32mpackageId[39m = [32m10a0688ef52d...[39m,
+        [32munbounded[39m
+      )
+    )
+  ),
+  (
+    [32mPAR::participant2::1220e85f3851...[39m,
+    [33mList[39m(
+      [33mVettedPackage[39m(
+        [32mpackageId[39m = [32m10a0688ef52d...[39m,
+        [32munbounded[39m
+      )
+    )
+  )
+)
+
+@ [34mBye![39m
+[exit 0]

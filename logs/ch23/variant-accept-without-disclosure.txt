@@ -1,0 +1,101 @@
+# 変更: variants/ch23/accept-without-disclosure を ch23/collateral-app に上書きした複製で実行
+# 差分:
+--- ch23/collateral-app/./test/daml/Test/TokenTest.daml	2026-12-12 17:57:48
++++ ./test/daml/Test/TokenTest.daml	2026-12-12 17:57:48
+@@ -44,11 +44,9 @@
+   v.meta === emptyMetadata
+   debug v
+ 
+-  -- 保有者が申し出て、担保権者が承諾する。担保権者はトークンの stakeholder ではないので、
+-  -- 保有者がトークンを開示して渡す（明示的開示、第10章）
++  -- 保有者が申し出て、担保権者が承諾する
+   offer <- submit owner do createCmd TransferOffer with sender = owner; receiver = pledgee; holdingCid = jgb
+-  Some jgbDisclosure <- queryDisclosure owner jgb
+-  moved <- submit (actAs pledgee <> disclose jgbDisclosure) do exerciseCmd offer AcceptTransfer
++  moved <- submit pledgee do exerciseCmd offer AcceptTransfer
+   Some h <- queryContractId pledgee moved
+   h.owner === pledgee
+   ownerViews <- queryInterface @Holding owner
+@@ -75,5 +73,4 @@
+   [(_, Some v)] <- queryInterface @Holding owner
+   assertMsg "lock が view に出る" (isSome v.lock)
+   offer <- submit owner do createCmd TransferOffer with sender = owner; receiver = pledgee; holdingCid = locked
+-  -- ロックの holders に担保権者がいるので、担保権者はこのトークンを見える。開示なしで承諾を試み、ロックで止まる
+   submitMustFail pledgee do exerciseCmd offer AcceptTransfer
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh --test-pattern transferFlow
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-token-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test --test-pattern transferFlow
+File:    
+  <複製>/collateral-app/test/daml/Test/TokenTest.daml
+Hidden:   no
+Range:    34:1-34:13
+Source:   Script: transferFlow
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.TokenTest:49:12:
+  Attempt to fetch or exercise a contract not visible to the reading parties.
+  Contract: 
+    #0:0 (Token.Holding:TokenHolding@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392)
+  actAs: 'Pledgee-t-1df42503'
+  readAs:
+  Disclosed to: 'Custodian-t-d4d95138', 'Owner-t-4f1df03a'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises AcceptTransfer on #2:0 (Token.Holding:TransferOffer@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392)
+    with
+  Sub-transactions:
+     0
+     └─> 'Pledgee-t-1df42503' exercises AcceptTransfer on #2:0 (Token.Holding:TransferOffer@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392)
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.TokenTest:29:3)
+  #0:0
+  │   disclosed to (since): 'Custodian-t-d4d95138' (0),
+                            'Owner-t-4f1df03a' (0)
+  └─> 'Custodian-t-d4d95138' and 'Owner-t-4f1df03a' create Token.Holding:TokenHolding@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392
+                                                    with
+                                                      admin = 'Custodian-t-d4d95138';
+                                                      owner = 'Owner-t-4f1df03a';
+                                                      instrument = "JGB-10Y";
+                                                      amount = 100.0000000000;
+                                                      lock = none
+  
+  TX 1 1970-01-01T00:00:00Z (Test.TokenTest:29:3)
+  #1:0
+  │   disclosed to (since): 'Bank-t-9b3970be' (1),
+                            'Pledgee-t-1df42503' (1)
+  └─> 'Bank-t-9b3970be' and 'Pledgee-t-1df42503' create Token.Holding:TokenHolding@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392
+                                                 with
+                                                   admin = 'Bank-t-9b3970be';
+                                                   owner = 'Pledgee-t-1df42503';
+                                                   instrument = "JPY";
+                                                   amount = 10000.0000000000;
+                                                   lock = none
+  
+  TX 2 1970-01-01T00:00:00Z (Test.TokenTest:48:12)
+  #2:0
+  │   disclosed to (since): 'Owner-t-4f1df03a' (2),
+                            'Pledgee-t-1df42503' (2)
+  └─> 'Owner-t-4f1df03a' creates Token.Holding:TransferOffer@186440e8ea24d9c8a412b85c2856af97b2c8b1d869ab31a8a262ec4053620392
+                         with
+                           sender = 'Owner-t-4f1df03a';
+                           receiver = 'Pledgee-t-1df42503';
+                           holdingCid = #0:0
+
+Trace: 
+  HoldingView {owner = 'Owner-t-4f1df03a', instrumentId = InstrumentId {admin = 'Custodian-t-d4d95138', id = "JGB-10Y"}, amount = 100.0, lock = None, meta = Metadata {values = TextMap []}}[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 0 passed
+Failed tests (passing tests omitted):
+daml/Test/TokenTest.daml: 1 test failed: transferFlow
+[dpm test exit 1]
+[exit 1]

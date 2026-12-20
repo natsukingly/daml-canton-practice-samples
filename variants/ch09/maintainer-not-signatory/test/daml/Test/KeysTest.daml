@@ -1,0 +1,55 @@
+module Test.KeysTest where
+
+import Daml.Script
+import DA.Optional (isNone, isSome)
+import Keys.Account
+
+-- 同じ key のコントラクトを2件作れる（key は一意ではない）
+duplicateKeys : Script ()
+duplicateKeys = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+
+  first <- submit custodian do
+    createCmd CollateralAccount with custodian; owner; accountId = "ACC-001"
+  second <- submit custodian do
+    createCmd CollateralAccount with custodian; owner; accountId = "ACC-001"
+  assertMsg "別のコントラクトになっていること" (first /= second)
+
+  all <- queryAllByKey @CollateralAccount custodian (owner, "ACC-001")
+  assertMsg "同じ key で2件見つかること" (length all == 2)
+
+  one <- queryByKey @CollateralAccount custodian (owner, "ACC-001")
+  assertMsg "queryByKey は1件だけ返すこと" (isSome one)
+
+-- fetchByKey と lookupByKey の違い。lookupByKey は maintainer の権限が要る
+fetchAndLookup : Script ()
+fetchAndLookup = script do
+  custodian <- allocateParty "Custodian"
+  owner     <- allocateParty "Owner"
+
+  accountCid <- submit custodian do
+    createCmd CollateralAccount with custodian; owner; accountId = "ACC-001"
+  ownerReader     <- submit owner do createCmd AccountReader with reader = owner
+  custodianReader <- submit custodian do createCmd AccountReader with reader = custodian
+
+  -- 名義人（observer）は fetchByKey で引ける
+  (foundCid, _) <- submit owner do
+    exerciseCmd ownerReader ReadByKey with accountKey = (custodian, "ACC-001")
+  assertMsg "同じ口座が返ること" (foundCid == accountCid)
+
+  -- 名義人の lookupByKey は、maintainer（保管機関）の権限が足りずに失敗する
+  submitMustFail owner do
+    exerciseCmd ownerReader LookupByKey with accountKey = (custodian, "ACC-001")
+
+  -- maintainer の lookupByKey は成功し、無い key には None を返す
+  hit <- submit custodian do
+    exerciseCmd custodianReader LookupByKey with accountKey = (custodian, "ACC-001")
+  assertMsg "ある key は Some" (hit == Some accountCid)
+  miss <- submit custodian do
+    exerciseCmd custodianReader LookupByKey with accountKey = (custodian, "ACC-999")
+  assertMsg "無い key は None" (isNone miss)
+
+  -- fetchByKey は無い key では失敗する
+  submitMustFail custodian do
+    exerciseCmd custodianReader ReadByKey with accountKey = (custodian, "ACC-999")

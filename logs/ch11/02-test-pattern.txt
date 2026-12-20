@@ -1,0 +1,6 @@
+# cwd: book2-sample/ch11/collateral-app/test
+$ dpm test --test-pattern pledge
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 2 passed
+daml/Test/PledgeTest.daml: 2 tests passed
+[exit 0]

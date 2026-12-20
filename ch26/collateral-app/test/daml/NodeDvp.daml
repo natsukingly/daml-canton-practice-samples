@@ -1,0 +1,40 @@
+module NodeDvp where
+
+import Daml.Script
+import Token.Dvp
+import Test.DvpTest
+
+-- 第17章の4者に、現金トークンの管理者（Bank）を足した5者。--input-file の JSON で受け取る
+data NodeDvpParties = NodeDvpParties
+  with
+    custodian : Party
+    bank      : Party
+    owner     : Party
+    pledgee   : Party
+    agent     : Party
+  deriving (Eq, Show)
+
+data NodeDvpResult = NodeDvpResult
+  with
+    before : [(Text, [(Text, Decimal)])]
+    after  : [(Text, [(Text, Decimal)])]
+  deriving (Eq, Show)
+
+-- 2台の participant に分かれた5者で、合意・割り当て・決済を通す。
+-- 代行者（participant2）は、保有者側（participant1）のロック済みトークンを開示で受け取って Settle を行使する
+dvpOnNodes : NodeDvpParties -> Script NodeDvpResult
+dvpOnNodes NodeDvpParties{..} = do
+  let ps = DvpParties with ..
+  Prepared{..} <- prepareDvp ps
+  before <- snapshot owner pledgee
+  _ <- submit (actAs agent <> discloseMany disclosures) do
+    exerciseCmd agreementCid Settle with
+      bondAllocation = toInterfaceContractId bondAlloc
+      cashAllocation = toInterfaceContractId cashAlloc
+  after <- snapshot owner pledgee
+  pure NodeDvpResult with ..
+  where
+    snapshot o p = do
+      ho <- holdingsOf o
+      hp <- holdingsOf p
+      pure [("owner", ho), ("pledgee", hp)]

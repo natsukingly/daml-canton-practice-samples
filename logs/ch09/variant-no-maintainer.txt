@@ -1,0 +1,62 @@
+# 変更: variants/ch09/no-maintainer を ch09/collateral-app に上書きした複製で実行
+# 差分:
+--- ch09/collateral-app/./keys/daml/Keys/Account.daml	2026-12-12 15:11:30
++++ ./keys/daml/Keys/Account.daml	2026-12-12 15:12:10
+@@ -11,7 +11,6 @@
+     signatory custodian
+     observer owner
+     key (custodian, accountId) : (Party, Text)
+-    maintainer key._1
+ 
+ -- key で口座を引く窓口。reader が自分の権限で fetchByKey と lookupByKey を行う
+ template AccountReader
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+daml/Keys/Account.daml:5:10: error:
+ERROR: Creation of DAR file failed.
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc
+[dpm build exit 1]
+----- dpm build の出力全文 -----
+Interpreting as `dpm build --all`, since a multi-package.yaml was found at <複製>/collateral-app but no daml.yaml was found.
+Running multi-package build of all packages in <複製>/collateral-app.
+
+2026-12-12 06:13:32.57 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/main
+
+2026-12-12 06:13:34.25 [INFO]  [build] 
+Compiling collateral-app-main to a DAR.
+
+2026-12-12 06:13:35.35 [INFO]  [build] 
+Created .daml/dist/collateral-app-main-0.0.1.dar
+
+2026-12-12 06:13:35.37 [INFO]  [multi-package build] 
+Building <複製>/collateral-app/keys
+
+2026-12-12 06:13:36.89 [INFO]  [build] 
+Compiling collateral-app-keys to a DAR.
+File:    
+  <複製>/collateral-app/keys/daml/Keys/Account.daml
+Hidden:   no
+Range:    5:10-5:27
+Source:   parser
+Severity: DsError
+Message: 
+[0;91mdaml/Keys/Account.daml:5:10: error:
+    Missing 'maintainer' declaration for given 'key'[0m
+ERROR: Creation of DAR file failed.
+File:    
+  <複製>/collateral-app/keys
+Hidden:   no
+Range:    1:1-2:1
+Source:   compiler
+Severity: DsError
+Message: 
+[0;91mFailed to build package at <複製>/collateral-app/keys.
+CallStack (from HasCallStack):
+  error, called at compiler/damlc/lib/DA/Cli/Damlc.hs:1134:44 in compilerZSdamlcZSdamlc-lib:DA.Cli.Damlc[0m
+damlc: Error when running Shake build system:
+BadDependency "BuildMulti"
+
+[exit 1]

@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch14/collateral-app/test
+$ (dpm test > /dev/null 2>&1 &); for i in $(seq 1 60); do J=$(pgrep -fl "java" | grep -v grep | grep -E "script|daml" | head -1); [ -n "$J" ] && break; sleep 1; done; echo "$J" | sed -E "s#^([0-9]+) ([^ ]+/bin/java).*#dpm test が起動した java: \2#" | sed "s#$HOME#~#"; wait
+dpm test が起動した java: <book2-env>/dist/jdk-21.0.13.1+2/Contents/Home/bin/java
+[exit 0]

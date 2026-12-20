@@ -1,0 +1,11 @@
+# cwd: book2-sample/ch11/collateral-app/test
+$ dpm script --dar .daml/dist/collateral-app-test-0.0.1.dar --ide-ledger --script-name Test.Fixtures:allocateParties --output-file parties.json; cat parties.json; echo
+[INFO] [12/12/2026 15:18:23.238] [RunnerMain-pekko.actor.default-dispatcher-6] [CoordinatedShutdown(pekko://RunnerMain)] Running CoordinatedShutdown with reason [ActorSystemTerminateReason]
+{
+  "custodian": "Custodian-d4d95138",
+  "owner": "Owner-9b3970be",
+  "pledgee": "Pledgee-4f1df03a",
+  "agent": "Agent-1df42503"
+}
+
+[exit 0]

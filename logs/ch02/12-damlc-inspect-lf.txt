@@ -1,0 +1,6 @@
+# cwd: book2-sample/ch02/collateral-app
+$ dpm damlc inspect main/.daml/dist/collateral-app-main-0.0.1.dar | head -3
+package 99542cba4e396fb9d14376cb8ece1d949680e6a99115fc166cea3f98422043d4
+daml-lf 2.3
+metadata collateral-app-main-0.0.1
+[exit 0]

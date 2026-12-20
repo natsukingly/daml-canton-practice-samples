@@ -1,0 +1,425 @@
+# 変更: variants/ch15/port-conflict を ch15/collateral-app に上書きした複製で実行
+# 差分:
+--- ch15/collateral-app/./node/canton.conf	2026-12-12 15:39:13
++++ ./node/canton.conf	2026-12-12 15:40:19
+@@ -27,7 +27,7 @@
+     // 担保権者側（担保権者と代行者をホストする）
+     participant2 {
+       storage.type = memory
+-      ledger-api.port = 5021
++      ledger-api.port = 5011
+       http-ledger-api.port = 5023
+       admin-api.port = 5022
+     }
+# cwd: collateral-app/.
+$ source <book2-env>/node/env.sh; canton run node/startup.canton -c node/canton.conf --log-file-name=<scratchpad>/b2s/v-port.log
+2026-12-12 15:40:46,644 [canton-env-ec-41] ERROR c.d.c.p.a.LedgerApiService$:participant=participant2 - Failed to create LedgerApiServer
+java.io.IOException: name already registered: inprocess-grpc-5011
+	at io.grpc.inprocess.InProcessServer.registerInstance(InProcessServer.java:89)
+	at io.grpc.inprocess.InProcessServer.start(InProcessServer.java:80)
+	at io.grpc.internal.ServerImpl.start(ServerImpl.java:187)
+	at io.grpc.internal.ServerImpl.start(ServerImpl.java:94)
+	at com.daml.resources.grpc.ServerResourceOwner.$anonfun$acquire$1(ServerResourceOwner.scala:17)
+	at scala.concurrent.Future$.$anonfun$apply$1(Future.scala:691)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:500)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+2026-12-12 15:40:46,651 [canton-env-ec-38] ERROR c.d.c.e.CantonNodeBootstrapImpl$GenerateOrAwaitNodeTopologyTx:participant=participant2 - .start() failed with exception!
+java.io.IOException: name already registered: inprocess-grpc-5011
+	at io.grpc.inprocess.InProcessServer.registerInstance(InProcessServer.java:89)
+	at io.grpc.inprocess.InProcessServer.start(InProcessServer.java:80)
+	at io.grpc.internal.ServerImpl.start(ServerImpl.java:187)
+	at io.grpc.internal.ServerImpl.start(ServerImpl.java:94)
+	at com.daml.resources.grpc.ServerResourceOwner.$anonfun$acquire$1(ServerResourceOwner.scala:17)
+	at scala.concurrent.Future$.$anonfun$apply$1(Future.scala:691)
+	at scala.concurrent.impl.Promise$Transformation.run(Promise.scala:500)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+2026-12-12 15:40:46,658 [canton-env-ec-38] ERROR c.d.c.p.ParticipantNodeBootstrapFactoryImpl$$anon$1:participant=participant2 - Fatal error occurred, crashing the node to recover from invalid state: startup of node participant2 failed
+Stack trace:
+  Thread[#19,Common-Cleaner,8,InnocuousThreadGroup] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1886)
+    java.base@21.0.13.1/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+    java.base@21.0.13.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+    java.base@21.0.13.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+    java.base@21.0.13.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:140)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+    java.base@21.0.13.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:186)
+
+  Thread[#59,Timer-0,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/java.lang.Object.wait0(Native Method)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:366)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:339)
+    java.base@21.0.13.1/java.util.TimerThread.mainLoop(Timer.java:537)
+    java.base@21.0.13.1/java.util.TimerThread.run(Timer.java:516)
+
+  Thread[#61,pruning-0,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#18,Notification Thread,9,system] is-daemon=true state=RUNNABLE
+  Thread[#58,Timer-1,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/java.lang.Object.wait0(Native Method)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:366)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:339)
+    java.base@21.0.13.1/java.util.TimerThread.mainLoop(Timer.java:537)
+    java.base@21.0.13.1/java.util.TimerThread.run(Timer.java:516)
+
+  Thread[#34,canton-actor-system-pekko.actor.internal-dispatcher-3,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#48,canton-env-ec-48,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#38,canton-env-ec-38,5,main] is-daemon=true state=RUNNABLE
+    java.base@21.0.13.1/java.lang.Thread.dumpThreads(Native Method)
+    java.base@21.0.13.1/java.lang.Thread.getAllStackTraces(Thread.java:2522)
+    app//com.digitalasset.canton.util.StackTraceUtil$.formatStackTrace(StackTraceUtil.scala:10)
+    app//com.digitalasset.canton.error.FatalError$.exitOnFatalError(FatalError.scala:21)
+    app//com.digitalasset.canton.error.FatalError$.exitOnFatalError(FatalError.scala:48)
+    app//com.digitalasset.canton.environment.CantonNodeBootstrapImpl$$anon$1.abortThisNodeOnStartupFailure(CantonNodeBootstrap.scala:369)
+    app//com.digitalasset.canton.environment.BootstrapStage.$anonfun$start$2(BootstrapStage.scala:149)
+    app//com.digitalasset.canton.environment.BootstrapStage.$anonfun$start$2$adapted(BootstrapStage.scala:136)
+    app//com.digitalasset.canton.environment.BootstrapStage$$Lambda/0x00000003019eea70.apply(Unknown Source)
+    app//com.digitalasset.canton.util.Thereafter.$anonfun$thereafter$1(Thereafter.scala:119)
+    app//com.digitalasset.canton.util.Thereafter.$anonfun$thereafter$1$adapted(Thereafter.scala:119)
+    app//com.digitalasset.canton.util.Thereafter$$Lambda/0x00000003019e13d0.apply(Unknown Source)
+    app//com.digitalasset.canton.util.Thereafter$EitherTThereafter.$anonfun$transformChaining$5(Thereafter.scala:286)
+    app//com.digitalasset.canton.util.Thereafter$EitherTThereafter.$anonfun$transformChaining$5$adapted(Thereafter.scala:285)
+    app//com.digitalasset.canton.util.Thereafter$EitherTThereafter$$Lambda/0x00000003019beaf0.apply(Unknown Source)
+    app//com.digitalasset.canton.util.Thereafter$TryThereafter$.$anonfun$transformChaining$2(Thereafter.scala:237)
+    app//com.digitalasset.canton.util.Thereafter$TryThereafter$$$Lambda/0x00000003020a4400.apply$mcV$sp(Unknown Source)
+    app//scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+    app//scala.util.Try$.apply(Try.scala:217)
+    app//com.digitalasset.canton.util.Thereafter$TryThereafter$.transformChaining(Thereafter.scala:237)
+    app//com.digitalasset.canton.util.Thereafter$FutureThereafter.$anonfun$transformChaining$4(Thereafter.scala:259)
+    app//com.digitalasset.canton.util.Thereafter$FutureThereafter$$Lambda/0x00000003019bf470.apply(Unknown Source)
+    app//scala.concurrent.impl.Promise$Transformation.run(Promise.scala:508)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#32,canton-actor-system-scheduler-1,5,main] is-daemon=false state=TIMED_WAITING
+    java.base@21.0.13.1/java.lang.Thread.sleep0(Native Method)
+    java.base@21.0.13.1/java.lang.Thread.sleep(Thread.java:509)
+    app//org.apache.pekko.actor.LightArrayRevolverScheduler.waitNanos(LightArrayRevolverScheduler.scala:121)
+    app//org.apache.pekko.actor.LightArrayRevolverScheduler$$anon$3.nextTick(LightArrayRevolverScheduler.scala:319)
+    app//org.apache.pekko.actor.LightArrayRevolverScheduler$$anon$3.run(LightArrayRevolverScheduler.scala:289)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#42,grpc-nio-boss-ELG-1-1,5,main] is-daemon=true state=RUNNABLE
+    java.base@21.0.13.1/sun.nio.ch.KQueue.poll(Native Method)
+    java.base@21.0.13.1/sun.nio.ch.KQueueSelectorImpl.doSelect(KQueueSelectorImpl.java:125)
+    java.base@21.0.13.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+    java.base@21.0.13.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+    app//io.grpc.netty.shaded.io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+    app//io.grpc.netty.shaded.io.netty.channel.nio.NioIoHandler.select(NioIoHandler.java:668)
+    app//io.grpc.netty.shaded.io.netty.channel.nio.NioIoHandler.run(NioIoHandler.java:434)
+    app//io.grpc.netty.shaded.io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+    app//io.grpc.netty.shaded.io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+    app//io.grpc.netty.shaded.io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1204)
+    app//io.grpc.netty.shaded.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+    app//io.grpc.netty.shaded.io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#53,daml.index.db.connection.api-server housekeeper,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#41,canton-env-ec-41,5,main] is-daemon=true state=RUNNABLE
+    java.base@21.0.13.1/java.util.ServiceLoader$ModuleServicesLookupIterator.hasNext(ServiceLoader.java:1071)
+    java.base@21.0.13.1/java.util.ServiceLoader$2.hasNext(ServiceLoader.java:1309)
+    java.base@21.0.13.1/java.util.ServiceLoader$3.hasNext(ServiceLoader.java:1393)
+    app//io.grpc.ServiceProviders.loadAll(ServiceProviders.java:63)
+    app//io.grpc.NameResolverRegistry.getDefaultRegistry(NameResolverRegistry.java:127)
+    app//io.grpc.internal.ManagedChannelImplBuilder.<init>(ManagedChannelImplBuilder.java:160)
+    app//io.grpc.internal.ManagedChannelImplBuilder.<init>(ManagedChannelImplBuilder.java:374)
+    app//io.grpc.inprocess.InProcessChannelBuilder.<init>(InProcessChannelBuilder.java:110)
+    app//io.grpc.inprocess.InProcessChannelBuilder.forAddress(InProcessChannelBuilder.java:83)
+    app//io.grpc.inprocess.InProcessChannelBuilder.forName(InProcessChannelBuilder.java:62)
+    app//com.digitalasset.canton.participant.ledger.api.LedgerApiServer$.$anonfun$initialize$16(LedgerApiServer.scala:358)
+    app//com.digitalasset.canton.participant.ledger.api.LedgerApiServer$$$Lambda/0x00000003025ef028.apply(Unknown Source)
+    app//com.daml.resources.ReleasableResourceOwner.acquire(ReleasableResourceOwner.scala:13)
+    app//com.daml.resources.AbstractResourceOwner$$anon$1.acquire(AbstractResourceOwner.scala:36)
+    app//com.daml.resources.AbstractResourceOwner$$anon$2.$anonfun$acquire$1(AbstractResourceOwner.scala:42)
+    app//com.daml.resources.AbstractResourceOwner$$anon$2$$Lambda/0x00000003022cc018.apply(Unknown Source)
+    app//scala.concurrent.impl.Promise$Transformation.run(Promise.scala:500)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#40,canton-env-ec-40,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#60,pruning-0,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#54,DataSourceConnectionProvider-api-server#healthPoller,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/java.lang.Object.wait0(Native Method)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:366)
+    java.base@21.0.13.1/java.util.TimerThread.mainLoop(Timer.java:563)
+    java.base@21.0.13.1/java.util.TimerThread.run(Timer.java:516)
+
+  Thread[#46,canton-env-ec-46,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#36,canton-actor-system-pekko.actor.internal-dispatcher-5,5,main] is-daemon=false state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkUntil(LockSupport.java:449)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1891)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#50,canton-env-sched-0,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#1,main,5,main] is-daemon=false state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireSharedNanos(AbstractQueuedSynchronizer.java:1160)
+    app//scala.concurrent.impl.Promise$DefaultPromise.tryAwait0(Promise.scala:251)
+    app//scala.concurrent.impl.Promise$DefaultPromise.ready(Promise.scala:265)
+    app//scala.concurrent.impl.Promise$DefaultPromise.ready(Promise.scala:104)
+    app//scala.concurrent.Await$.$anonfun$ready$1(package.scala:178)
+    app//scala.concurrent.Await$$$Lambda/0x00000003019bc000.apply(Unknown Source)
+    app//scala.concurrent.BlockContext$DefaultBlockContext$.blockOn(BlockContext.scala:62)
+    app//scala.concurrent.Await$.ready(package.scala:125)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$.$anonfun$noisyAwaitResult$1(RefinedNonNegativeDuration.scala:193)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$$$Lambda/0x00000003019b79d0.apply(Unknown Source)
+    app//scala.util.Try$.apply(Try.scala:217)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$.ready$1(RefinedNonNegativeDuration.scala:193)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$.$anonfun$noisyAwaitResult$5(RefinedNonNegativeDuration.scala:207)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$$$Lambda/0x00000003019b6d38.apply(Unknown Source)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$.retry$1(RefinedNonNegativeDuration.scala:245)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$.noisyAwaitResultForTesting(RefinedNonNegativeDuration.scala:282)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration$.com$digitalasset$canton$config$RefinedNonNegativeDuration$$noisyAwaitResult(RefinedNonNegativeDuration.scala:207)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration.await(RefinedNonNegativeDuration.scala:74)
+    app//com.digitalasset.canton.config.RefinedNonNegativeDuration.await$(RefinedNonNegativeDuration.scala:68)
+    app//com.digitalasset.canton.config.NonNegativeDuration.await(RefinedNonNegativeDuration.scala:300)
+    app//com.digitalasset.canton.environment.Environment.runOnNodesOrderedByStartupGroup(Environment.scala:509)
+    app//com.digitalasset.canton.environment.Environment.startNodes(Environment.scala:481)
+    app//com.digitalasset.canton.environment.Environment.startAll(Environment.scala:473)
+    app//com.digitalasset.canton.environment.Environment.$anonfun$startAndReconnect$1(Environment.scala:379)
+    app//com.digitalasset.canton.environment.Environment$$Lambda/0x0000000301992208.apply(Unknown Source)
+    app//com.digitalasset.canton.tracing.TraceContext$.withNewTraceContext(TraceContext.scala:114)
+    app//com.digitalasset.canton.environment.Environment.startAndReconnect(Environment.scala:372)
+    app//com.digitalasset.canton.CantonAppDriver.delayedEndpoint$com$digitalasset$canton$CantonAppDriver$1(CantonAppDriver.scala:307)
+    app//com.digitalasset.canton.CantonAppDriver$delayedInit$body.apply(CantonAppDriver.scala:47)
+    app//scala.Function0.apply$mcV$sp(Function0.scala:42)
+    app//scala.Function0.apply$mcV$sp$(Function0.scala:42)
+    app//scala.runtime.AbstractFunction0.apply$mcV$sp(AbstractFunction0.scala:17)
+    app//scala.App.$anonfun$main$1(App.scala:98)
+    app//scala.App.$anonfun$main$1$adapted(App.scala:98)
+    app//scala.App$$Lambda/0x0000000301028a78.apply(Unknown Source)
+    app//scala.collection.IterableOnceOps.foreach(IterableOnce.scala:630)
+    app//scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:628)
+    app//scala.collection.AbstractIterable.foreach(Iterable.scala:936)
+    app//scala.App.main(App.scala:98)
+    app//scala.App.main$(App.scala:96)
+    app//com.digitalasset.canton.CantonAppDriver.main(CantonAppDriver.scala:47)
+    app//com.digitalasset.canton.CantonCommunityApp.main(CantonCommunityApp.scala)
+
+  Thread[#44,canton-env-ec-44,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#45,canton-env-ec-45,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#9,Reference Handler,10,system] is-daemon=true state=RUNNABLE
+    java.base@21.0.13.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method)
+    java.base@21.0.13.1/java.lang.ref.Reference.processPendingReferences(Reference.java:246)
+    java.base@21.0.13.1/java.lang.ref.Reference$ReferenceHandler.run(Reference.java:208)
+
+  Thread[#47,canton-env-ec-47,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#33,canton-actor-system-pekko.actor.internal-dispatcher-2,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#31,BatchSpanProcessor_WorkerThread-1,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+    java.base@21.0.13.1/java.util.concurrent.ArrayBlockingQueue.poll(ArrayBlockingQueue.java:435)
+    app//io.opentelemetry.sdk.trace.export.BatchSpanProcessor$Worker.run(BatchSpanProcessor.java:263)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#35,canton-actor-system-pekko.actor.internal-dispatcher-4,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#52,daml.index.db.connection.api-server housekeeper,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1797)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
+    java.base@21.0.13.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#43,ForkJoinPool.commonPool-worker-1,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.parkUntil(LockSupport.java:449)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1891)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#49,ForkJoinPool.commonPool-worker-2,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#11,Signal Dispatcher,9,system] is-daemon=true state=RUNNABLE
+  Thread[#39,canton-env-ec-39,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#56,daml.participant.api.index.db.threadpool.connection.api-server-0,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:519)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3780)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3725)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1746)
+    java.base@21.0.13.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#57,daml.participant.api.index.db.threadpool.connection.api-server-0,5,main] is-daemon=false state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:519)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3780)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3725)
+    java.base@21.0.13.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1746)
+    java.base@21.0.13.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1130)
+    java.base@21.0.13.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    java.base@21.0.13.1/java.lang.Thread.runWith(Thread.java:1596)
+    java.base@21.0.13.1/java.lang.Thread.run(Thread.java:1583)
+
+  Thread[#37,canton-env-ec-37,5,main] is-daemon=true state=WAITING
+    java.base@21.0.13.1/jdk.internal.misc.Unsafe.park(Native Method)
+    java.base@21.0.13.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:1893)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1809)
+    java.base@21.0.13.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+  Thread[#55,DataSourceConnectionProvider-api-server#healthPoller,5,main] is-daemon=true state=TIMED_WAITING
+    java.base@21.0.13.1/java.lang.Object.wait0(Native Method)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:366)
+    java.base@21.0.13.1/java.util.TimerThread.mainLoop(Timer.java:563)
+    java.base@21.0.13.1/java.util.TimerThread.run(Timer.java:516)
+
+  Thread[#10,Finalizer,8,system] is-daemon=true state=WAITING
+    java.base@21.0.13.1/java.lang.Object.wait0(Native Method)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:366)
+    java.base@21.0.13.1/java.lang.Object.wait(Object.java:339)
+    java.base@21.0.13.1/java.lang.ref.NativeReferenceQueue.await(NativeReferenceQueue.java:48)
+    java.base@21.0.13.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:158)
+    java.base@21.0.13.1/java.lang.ref.NativeReferenceQueue.remove(NativeReferenceQueue.java:89)
+    java.base@21.0.13.1/java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:173)
+
+[exit 117]

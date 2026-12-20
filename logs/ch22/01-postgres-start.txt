@@ -1,0 +1,10 @@
+# cwd: book2-sample/ch22/collateral-app
+$ docker ps -a --format "{{.Names}}" | grep -c "^b2run-pqs-pg$"; pqs/start-postgres.sh; sleep 6; docker exec b2run-pqs-pg psql -U pqs -d pqs -c "select version()"
+0
+3aab0b4ea5b8df1cfc1ea903913408c552afd8b2472488dfafe56c9634ab266c
+                                                          version                                                           
+----------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+[exit 0]

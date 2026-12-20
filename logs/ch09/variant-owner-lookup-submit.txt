@@ -1,0 +1,96 @@
+# 変更: variants/ch09/owner-lookup-submit を ch09/collateral-app に上書きした複製で実行
+# 差分:
+--- ch09/collateral-app/./test/daml/Test/KeysTest.daml	2026-12-12 15:11:30
++++ ./test/daml/Test/KeysTest.daml	2026-12-12 15:12:10
+@@ -39,7 +39,7 @@
+   assertMsg "同じ口座が返ること" (foundCid == accountCid)
+ 
+   -- 名義人の lookupByKey は、maintainer（保管機関）の権限が足りずに失敗する
+-  submitMustFail owner do
++  submit owner do
+     exerciseCmd ownerReader LookupByKey with accountKey = (custodian, "ACC-001")
+ 
+   -- maintainer の lookupByKey は成功し、無い key には None を返す
+# cwd: collateral-app/.
+$ <book2-sample>/tools/bt.sh
+$ dpm build
+Created .daml/dist/collateral-app-main-0.0.1.dar
+Created .daml/dist/collateral-app-keys-0.0.1.dar
+Created .daml/dist/collateral-app-test-0.0.1.dar
+[dpm build exit 0]
+$ cd test && dpm test 
+File:    
+  <複製>/collateral-app/test/daml/Test/KeysTest.daml
+Hidden:   no
+Range:    27:1-27:15
+Source:   Script: fetchAndLookup
+Severity: DsError
+Message: 
+[0;91mScript execution failed on commit at Test.KeysTest:42:3:
+  1: lookup by key of Keys.Account:CollateralAccount@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e at DA.Internal.Template.Functions:277:18
+     failed due to a missing authorization from 'Custodian-901d787a'
+
+Ledger time: 1970-01-01T00:00:00Z
+
+Partial transaction:
+  Failed exercise (unknown source):
+    exercises LookupByKey on #1:0 (Keys.Account:AccountReader@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e)
+    with
+      accountKey =
+        (DA.Types:Tuple2@5aee9b21b8e9a4c4975b5f4c4198e6e6e8469df49e2010820e792f393db870f4 with
+           _1 = 'Custodian-901d787a'; _2 = "ACC-001")
+  Sub-transactions:
+     0
+     └─> 'Owner-40bcf2e7' exercises LookupByKey on #1:0 (Keys.Account:AccountReader@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e)
+                          with
+                            accountKey =
+                              (DA.Types:Tuple2@5aee9b21b8e9a4c4975b5f4c4198e6e6e8469df49e2010820e792f393db870f4 with
+                                 _1 = 'Custodian-901d787a'; _2 = "ACC-001")
+
+Committed transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test.KeysTest:31:17)
+  #0:0
+  │   referenced by #3:1
+  │   disclosed to (since): 'Custodian-901d787a' (0),
+                            'Owner-40bcf2e7' (0)
+  └─> 'Custodian-901d787a' creates Keys.Account:CollateralAccount@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e
+                           with
+                             custodian = 'Custodian-901d787a';
+                             owner = 'Owner-40bcf2e7';
+                             accountId = "ACC-001"
+  
+  TX 1 1970-01-01T00:00:00Z (Test.KeysTest:33:22)
+  #1:0
+  │   referenced by #3:0
+  │   disclosed to (since): 'Owner-40bcf2e7' (1)
+  └─> 'Owner-40bcf2e7' creates Keys.Account:AccountReader@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e
+                       with
+                         reader = 'Owner-40bcf2e7'
+  
+  TX 2 1970-01-01T00:00:00Z (Test.KeysTest:34:22)
+  #2:0
+  │   disclosed to (since): 'Custodian-901d787a' (2)
+  └─> 'Custodian-901d787a' creates Keys.Account:AccountReader@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e
+                           with
+                             reader = 'Custodian-901d787a'
+  
+  TX 3 1970-01-01T00:00:00Z (Test.KeysTest:37:20)
+  #3:0
+  │   disclosed to (since): 'Owner-40bcf2e7' (3)
+  └─> 'Owner-40bcf2e7' exercises ReadByKey on #1:0 (Keys.Account:AccountReader@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e)
+                       with
+                         accountKey =
+                           (DA.Types:Tuple2@5aee9b21b8e9a4c4975b5f4c4198e6e6e8469df49e2010820e792f393db870f4 with
+                              _1 = 'Custodian-901d787a'; _2 = "ACC-001")
+      children:
+      #3:1
+      │   disclosed to (since): 'Owner-40bcf2e7' (3),
+                                'Custodian-901d787a' (3)
+      └─> 'Owner-40bcf2e7' fetches #0:0 (Keys.Account:CollateralAccount@d7ac36b7863bb9cc4d12724f12ed8b2604fcbd7e00aaed2bc9c90bd96b41206e)
+                           by key _1 = 'Custodian-901d787a'; _2 = "ACC-001"[0m
+Running tests (collateral-app-test) ...
+Test Summary (collateral-app-test): 1 failed, 9 passed
+Failed tests (passing tests omitted):
+daml/Test/KeysTest.daml: 1 test failed: fetchAndLookup
+[dpm test exit 1]
+[exit 1]

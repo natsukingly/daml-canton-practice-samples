@@ -1,0 +1,5 @@
+# HOME は 16-dpm-installer.txt と同じ一時ディレクトリ <dpm-home>（シェルの設定ファイルには書かず、このシェルだけで確かめた）
+$ export PATH="$HOME/.dpm/bin:$PATH"; which dpm; dpm version --active
+<dpm-home>/.dpm/bin/dpm
+3.8.0
+[exit 0]

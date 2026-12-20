@@ -1,0 +1,8 @@
+sdk-version: 3.8.0
+name: collateral-app-keys
+source: daml
+version: 0.0.2
+dependencies:
+  - daml-prim
+  - daml-stdlib
+upgrades: ../keys/.daml/dist/collateral-app-keys-0.0.1.dar

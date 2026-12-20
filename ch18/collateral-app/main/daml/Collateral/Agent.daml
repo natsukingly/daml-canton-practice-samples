@@ -1,0 +1,36 @@
+module Collateral.Agent where
+
+import Collateral.Asset
+import Collateral.Pledge
+
+-- 担保権者（pledgee）が担保管理の代行者（agent）に、
+-- 引き出しの承認と担保の評価を任せる委任状
+template CollateralAgent
+  with
+    pledgee : Party  -- 任せる側（担保権者）
+    agent   : Party  -- 任される側（代行者）
+  where
+    signatory pledgee
+    observer agent
+
+    -- 代行者が担保権者に代わって引き出しを承認する。
+    -- 委任状の signatory（pledgee）の権限で ApproveWithdrawal を行使する
+    nonconsuming choice AgentApproveWithdrawal : ContractId Asset
+      with
+        requestCid : ContractId WithdrawalRequest
+      controller agent
+      do
+        request <- fetch requestCid
+        assertMsg "この担保権者あての依頼ではない" (request.pledgee == pledgee)
+        exercise requestCid ApproveWithdrawal
+
+    -- 代行者が担保の評価額を出す（値洗い）
+    nonconsuming choice AgentValuate : Decimal
+      with
+        assetCid : ContractId Asset
+        price    : Decimal
+      controller agent
+      do
+        asset <- fetch assetCid
+        assertMsg "この担保権者の担保ではない" (fmap (.pledgee) asset.lock == Some pledgee)
+        pure (asset.amount * price)

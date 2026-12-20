@@ -1,0 +1,4 @@
+# cwd: book2-sample/ch02/collateral-app
+$ dpm inspect-dar --json main/.daml/dist/collateral-app-main-0.0.1.dar | jq '.main_package_id'
+"99542cba4e396fb9d14376cb8ece1d949680e6a99115fc166cea3f98422043d4"
+[exit 0]
